@@ -23,6 +23,13 @@ config {
     connect_timeout: Duration = 15.seconds
     handshake_timeout: Duration = 20.seconds
     keep_alive_interval: Duration = 15.seconds
+    -- A host that cannot be reached is tried again this often, for this
+    -- long, before the app stops and says so.
+    try_again_every: Duration = 3.seconds
+    keep_trying_for: Duration = 30.seconds
+    -- How long after the owner unlocks the phone that unlock stands in for
+    -- the fingerprint, when the app comes back after Android closed it.
+    unlock_stands_in_for: Duration = 5.minutes
 }
 
 ------------------------------------------------------------
@@ -49,6 +56,7 @@ entity Connection {
     password: String
     status: connecting | open | dropped | closed | failed
     failure: ConnectFailure when status = failed
+    trying_since: Timestamp      -- when this attempt to connect began
 
     transitions status {
         connecting -> open
@@ -61,11 +69,12 @@ entity Connection {
     }
 }
 
--- The password is never written anywhere: not to storage, not to the log,
--- not to the terminal.
-invariant APasswordLivesOnlyInItsConnection {
+-- The password is kept on the phone only locked behind the owner's
+-- fingerprint. It is never in ordinary storage, never in the log and never
+-- on the terminal.
+invariant APasswordIsKeptOnlyBehindTheFingerprint {
     for connection in Connection:
-        not password_is_persisted(connection.password)
+        is_kept_only_behind_the_fingerprint(connection.password)
 }
 
 -- A closed or failed connection keeps no password.
@@ -78,23 +87,102 @@ invariant AnEndedConnectionForgetsItsPassword {
 -- Connecting
 ------------------------------------------------------------
 
--- Tapping a host asks for its password every time: none is remembered from
--- one connection to the next.
-rule TappingAHostAsksForItsPassword {
-    when: OwnerChoosesHost(phone, host)
+-- Opening the app asks for the owner's fingerprint before anything else,
+-- once there is a saved password for it to release. Until then there is
+-- nothing to unlock, and the app opens straight to its empty screen.
+rule NothingSavedAsksForNoFingerprint {
+    when: AppOpened(phone)
+    requires: not any_password_is_saved(phone)
 
-    ensures: the_owner_is_asked_for_the_password(host)
+    ensures: not the_owner_is_asked_for_their_fingerprint(phone)
 }
 
-rule CancellingThePasswordConnectsNothing {
-    when: OwnerCancelsPassword(host)
+rule OpeningTheAppAsksForTheFingerprint {
+    when: AppOpened(phone)
+    requires: any_password_is_saved(phone)
+    requires: not was_closed_by_android_mid_session(phone)
+        or phone_unlocked_within(phone, config.unlock_stands_in_for) = false
 
-    ensures: nothing_is_sent_to(host)
+    ensures: the_owner_is_asked_for_their_fingerprint(phone)
 }
 
-rule GivingThePasswordConnects {
-    when: OwnerGivesPassword(host, password)
+-- Android may close the app in the background while the owner is in a
+-- session, and the password the app held goes with it. Coming back to it
+-- within five minutes of unlocking the phone, the unlock is enough: the
+-- saved password is released and the app goes straight back, with no
+-- fingerprint. Outside those five minutes, or when the owner closed the app
+-- themselves, it is an ordinary open and asks for the fingerprint.
+rule ARecentUnlockStandsInForTheFingerprint {
+    when: AppOpened(phone)
+    requires: was_closed_by_android_mid_session(phone)
+    requires: phone_unlocked_within(phone, config.unlock_stands_in_for)
+    requires: phone.last_host != null
 
+    ensures: not the_owner_is_asked_for_their_fingerprint(phone)
+    ensures: Connection.created(
+        host: phone.last_host,
+        password: saved_password_for(phone.last_host),
+        status: connecting)
+}
+
+-- The fingerprint takes the place of the password: it releases the saved
+-- password and the app connects straight to where the owner last was,
+-- with nothing typed and no list in between.
+rule TheFingerprintConnectsToWhereTheOwnerLastWas {
+    when: FingerprintAccepted(phone)
+    requires: phone.last_host != null
+    requires: saved_password_for(phone.last_host) != null
+
+    ensures: Connection.created(
+        host: phone.last_host,
+        password: saved_password_for(phone.last_host),
+        status: connecting)
+}
+
+-- The first time on a host nothing is saved: the owner types its password
+-- once, and scanning the fingerprint saves it behind the fingerprint. From
+-- then on the fingerprint is all the host needs.
+rule TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint {
+    when: OwnerGivesFirstPassword(phone, host, password)
+    requires: saved_password_for(host) = null
+
+    ensures: the_owner_is_asked_for_their_fingerprint(phone)
+    ensures: the_password_is_saved_behind_the_fingerprint_once_it_is_scanned(host, password)
+    ensures: Connection.created(host: host, password: password, status: connecting)
+}
+-- A fingerprint that is not accepted, or a sensor Android has locked after
+-- too many tries, offers the phone's own PIN or pattern instead, which
+-- releases the saved password just as the fingerprint does.
+rule TheFingerprintFallsBackToThePhonesPin {
+    when: FingerprintRefused(phone)
+
+    ensures: the_owner_is_offered_the_phones_pin_or_pattern(phone)
+}
+
+rule ThePhonesPinReleasesThePasswordToo {
+    when: PhonePinAccepted(phone)
+
+    ensures: FingerprintAccepted(phone)
+}
+
+-- A phone with no fingerprint enrolled asks for its PIN or pattern instead,
+-- everywhere the fingerprint would be asked for, and that is enough on its
+-- own to save and release passwords.
+rule WithNoFingerprintThePhonesPinIsEnough {
+    when: AppOpened(phone)
+    requires: not has_a_fingerprint_enrolled(phone)
+
+    ensures: the_owner_is_offered_the_phones_pin_or_pattern(phone)
+}
+-- A saved password the host refuses, because it was changed there, is
+-- replaced: the owner is told it was refused, types the new one, and it is
+-- saved behind the fingerprint in place of the old.
+rule ARefusedSavedPasswordIsReplaced {
+    when: OwnerGivesReplacementPassword(phone, host, password)
+    requires: saved_password_for(host) != null
+
+    ensures: the_owner_is_asked_for_their_fingerprint(phone)
+    ensures: the_password_is_saved_behind_the_fingerprint_once_it_is_scanned(host, password)
     ensures: Connection.created(host: host, password: password, status: connecting)
 }
 
@@ -123,24 +211,37 @@ rule AnAcceptedPasswordOpensTheConnection {
     ensures: connection.status = open
 }
 
+-- A host that cannot be reached, asleep or behind a phone whose
+-- Tailscale is off, is tried again quietly every few seconds for up to
+-- thirty seconds, and connects the moment it answers. Meanwhile the owner
+-- is told plainly which host cannot be reached and asked whether
+-- Tailscale is on, and the floating button still works, so another
+-- session can be chosen.
+rule AnUnreachableHostIsTriedAgainForThirtySeconds {
+    when: ConnectAttemptFails(connection, reason)
+    requires: connection.status = connecting
+    requires: reason in {unreachable, timed_out}
+    requires: connection.trying_since + config.keep_trying_for > now
+
+    ensures: the_owner_is_told_it_cannot_be_reached_and_asked_about_tailscale(connection.host)
+    ensures: ConnectAgainAfter(connection, config.try_again_every)
+}
+
+-- After thirty seconds it stops trying and says so, with a button to try
+-- again. A refused password or a rejected key fails at once: trying again
+-- would not change the answer.
 rule AConnectionThatCannotBeMadeFails {
     when: ConnectAttemptFails(connection, reason)
     requires: connection.status = connecting
+    requires: reason in {key_rejected, wrong_password}
+        or connection.trying_since + config.keep_trying_for <= now
 
     ensures:
         connection.status = failed
         connection.failure = reason
         connection.password = ""
         the_owner_is_told(reason, connection.host)
-}
-
--- An unreachable host is usually a phone whose Tailscale is off, so that is
--- the hint the owner gets.
-rule AnUnreachableHostSuggestsTailscale {
-    when: connection: Connection.status transitions_to failed
-    requires: connection.failure = unreachable
-
-    ensures: the_owner_is_reminded_to_check_tailscale()
+        the_owner_is_offered_to_try_again(connection.host)
 }
 
 -- A wrong password is asked for again, and the host's key is not asked
@@ -174,21 +275,38 @@ rule ALostLinkIsDropped {
     ensures: nothing_on_the_host_is_ended(connection.host)
 }
 
--- A dropped link is remade with the password still held, without asking.
+-- A link dropping while the owner is looking at a session is remade at
+-- once, with the same thirty seconds of quiet retrying as a first connect
+-- and then the same "try again". The terminal stays on screen as it was
+-- throughout, marked as reconnecting, rather than being cleared.
+rule ADropWhileWatchingReconnectsAtOnce {
+    when: connection: Connection.status transitions_to dropped
+    requires: the_app_is_in_front()
+
+    ensures: Reconnect(connection)
+    ensures: the_terminal_stays_as_it_was_marked_reconnecting(connection)
+}
+
+-- A dropped link is remade with the password still held, without asking,
+-- and its thirty seconds start again.
 rule ADroppedLinkIsRemadeWithoutAsking {
     when: Reconnect(connection)
     requires: connection.status = dropped
 
-    ensures: connection.status = connecting
+    ensures:
+        connection.status = connecting
+        connection.trying_since = now
     ensures: not the_owner_is_asked_for_the_password(connection.host)
 }
 
--- Coming back to the app with a dropped link remakes it at once.
+-- Coming back to the app with a dropped link remakes it at once, with no
+-- fingerprint asked for: unlocking the phone is enough.
 rule ReturningToTheAppRemakesADroppedLink {
     when: AppResumes(phone)
     requires: dropped_connection(phone) != null
 
     ensures: Reconnect(dropped_connection(phone))
+    ensures: not the_owner_is_asked_for_their_fingerprint(phone)
 }
 
 -- Leaving the host's sessions list closes the connection. That ends the
@@ -213,15 +331,18 @@ surface TheConnection {
         ConnectFailure
 
     provides:
-        OwnerChoosesHost(owner, connection.host)
-        OwnerGivesPassword(connection.host, connection.password)
-        OwnerCancelsPassword(connection.host)
+        AppOpened(owner)
+        FingerprintAccepted(owner)
+        FingerprintRefused(owner)
+        PhonePinAccepted(owner)
+        OwnerGivesFirstPassword(owner, connection.host, connection.password)
+        OwnerGivesReplacementPassword(owner, connection.host, connection.password)
         Reconnect(connection)
         OwnerLeavesHost(connection)
         AppResumes(owner)
 
-    @guarantee ThePasswordFieldIsHidden
-        -- The password is typed into a hidden field with suggestions and
+    @guarantee ThePasswordIsNeverShown
+        -- Wherever a password is typed it is hidden, with suggestions and
         -- autocorrect off, so the keyboard learns nothing from it.
 }
 

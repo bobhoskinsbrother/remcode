@@ -8,17 +8,20 @@ an unfinished suite.
 
 Hunt the gap. The question is "what has no test", never "is this covered".
 
-**212 obligations** across 4 specs, **0 discharged**.
+**275 obligations** across 4 specs, **0 discharged**.
 
-## connection.allium (48)
+## connection.allium (76)
 
-### config_default (3)
+### config_default (6)
 
 | obligation | test |
 |---|---|
 | `config-default.connect_timeout` — Verify config parameter connect_timeout has its declared default | (none) |
 | `config-default.handshake_timeout` — Verify config parameter handshake_timeout has its declared default | (none) |
 | `config-default.keep_alive_interval` — Verify config parameter keep_alive_interval has its declared default | (none) |
+| `config-default.keep_trying_for` — Verify config parameter keep_trying_for has its declared default | (none) |
+| `config-default.try_again_every` — Verify config parameter try_again_every has its declared default | (none) |
+| `config-default.unlock_stands_in_for` — Verify config parameter unlock_stands_in_for has its declared default | (none) |
 
 ### entity_fields (1)
 
@@ -36,48 +39,73 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 
 | obligation | test |
 |---|---|
-| `invariant.APasswordLivesOnlyInItsConnection` — Verify invariant APasswordLivesOnlyInItsConnection holds after every state-changing rule that touches constrained entities | (none) |
+| `invariant.APasswordIsKeptOnlyBehindTheFingerprint` — Verify invariant APasswordIsKeptOnlyBehindTheFingerprint holds after every state-changing rule that touches constrained entities | (none) |
 | `invariant.AnEndedConnectionForgetsItsPassword` — Verify invariant AnEndedConnectionForgetsItsPassword holds after every state-changing rule that touches constrained entities | (none) |
 
-### rule_entity_creation (1)
+### rule_entity_creation (4)
 
 | obligation | test |
 |---|---|
-| `rule-entity-creation.GivingThePasswordConnects.1` — Verify entity creation in rule GivingThePasswordConnects ensures clause produces the specified fields | (none) |
+| `rule-entity-creation.ARecentUnlockStandsInForTheFingerprint.1` — Verify entity creation in rule ARecentUnlockStandsInForTheFingerprint ensures clause produces the specified fields | (none) |
+| `rule-entity-creation.ARefusedSavedPasswordIsReplaced.1` — Verify entity creation in rule ARefusedSavedPasswordIsReplaced ensures clause produces the specified fields | (none) |
+| `rule-entity-creation.TheFingerprintConnectsToWhereTheOwnerLastWas.1` — Verify entity creation in rule TheFingerprintConnectsToWhereTheOwnerLastWas ensures clause produces the specified fields | (none) |
+| `rule-entity-creation.TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint.1` — Verify entity creation in rule TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint ensures clause produces the specified fields | (none) |
 
-### rule_failure (10)
+### rule_failure (25)
 
 | obligation | test |
 |---|---|
 | `rule-failure.AConnectionThatCannotBeMadeFails.1` — Verify rule AConnectionThatCannotBeMadeFails is rejected when requires clause fails | (none) |
+| `rule-failure.AConnectionThatCannotBeMadeFails.2` — Verify rule AConnectionThatCannotBeMadeFails is rejected when requires clause fails | (none) |
+| `rule-failure.ADropWhileWatchingReconnectsAtOnce.1` — Verify rule ADropWhileWatchingReconnectsAtOnce is rejected when requires clause fails | (none) |
 | `rule-failure.ADroppedLinkIsRemadeWithoutAsking.1` — Verify rule ADroppedLinkIsRemadeWithoutAsking is rejected when requires clause fails | (none) |
 | `rule-failure.ALostLinkIsDropped.1` — Verify rule ALostLinkIsDropped is rejected when requires clause fails | (none) |
+| `rule-failure.ARecentUnlockStandsInForTheFingerprint.1` — Verify rule ARecentUnlockStandsInForTheFingerprint is rejected when requires clause fails | (none) |
+| `rule-failure.ARecentUnlockStandsInForTheFingerprint.2` — Verify rule ARecentUnlockStandsInForTheFingerprint is rejected when requires clause fails | (none) |
+| `rule-failure.ARecentUnlockStandsInForTheFingerprint.3` — Verify rule ARecentUnlockStandsInForTheFingerprint is rejected when requires clause fails | (none) |
+| `rule-failure.ARefusedSavedPasswordIsReplaced.1` — Verify rule ARefusedSavedPasswordIsReplaced is rejected when requires clause fails | (none) |
 | `rule-failure.AWrongPasswordIsAskedForAgain.1` — Verify rule AWrongPasswordIsAskedForAgain is rejected when requires clause fails | (none) |
 | `rule-failure.AnAcceptedPasswordOpensTheConnection.1` — Verify rule AnAcceptedPasswordOpensTheConnection is rejected when requires clause fails | (none) |
-| `rule-failure.AnUnreachableHostSuggestsTailscale.1` — Verify rule AnUnreachableHostSuggestsTailscale is rejected when requires clause fails | (none) |
+| `rule-failure.AnUnreachableHostIsTriedAgainForThirtySeconds.1` — Verify rule AnUnreachableHostIsTriedAgainForThirtySeconds is rejected when requires clause fails | (none) |
+| `rule-failure.AnUnreachableHostIsTriedAgainForThirtySeconds.2` — Verify rule AnUnreachableHostIsTriedAgainForThirtySeconds is rejected when requires clause fails | (none) |
+| `rule-failure.AnUnreachableHostIsTriedAgainForThirtySeconds.3` — Verify rule AnUnreachableHostIsTriedAgainForThirtySeconds is rejected when requires clause fails | (none) |
 | `rule-failure.LeavingTheHostClosesTheConnection.1` — Verify rule LeavingTheHostClosesTheConnection is rejected when requires clause fails | (none) |
+| `rule-failure.NothingSavedAsksForNoFingerprint.1` — Verify rule NothingSavedAsksForNoFingerprint is rejected when requires clause fails | (none) |
+| `rule-failure.OpeningTheAppAsksForTheFingerprint.1` — Verify rule OpeningTheAppAsksForTheFingerprint is rejected when requires clause fails | (none) |
+| `rule-failure.OpeningTheAppAsksForTheFingerprint.2` — Verify rule OpeningTheAppAsksForTheFingerprint is rejected when requires clause fails | (none) |
 | `rule-failure.ReturningToTheAppRemakesADroppedLink.1` — Verify rule ReturningToTheAppRemakesADroppedLink is rejected when requires clause fails | (none) |
+| `rule-failure.TheFingerprintConnectsToWhereTheOwnerLastWas.1` — Verify rule TheFingerprintConnectsToWhereTheOwnerLastWas is rejected when requires clause fails | (none) |
+| `rule-failure.TheFingerprintConnectsToWhereTheOwnerLastWas.2` — Verify rule TheFingerprintConnectsToWhereTheOwnerLastWas is rejected when requires clause fails | (none) |
+| `rule-failure.TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint.1` — Verify rule TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint is rejected when requires clause fails | (none) |
 | `rule-failure.TheKeyIsCheckedBeforeThePasswordIsSent.1` — Verify rule TheKeyIsCheckedBeforeThePasswordIsSent is rejected when requires clause fails | (none) |
 | `rule-failure.ThePasswordAnswersEitherWayOfAsking.1` — Verify rule ThePasswordAnswersEitherWayOfAsking is rejected when requires clause fails | (none) |
+| `rule-failure.WithNoFingerprintThePhonesPinIsEnough.1` — Verify rule WithNoFingerprintThePhonesPinIsEnough is rejected when requires clause fails | (none) |
 
-### rule_success (14)
+### rule_success (21)
 
 | obligation | test |
 |---|---|
 | `rule-success.AConnectionThatCannotBeMadeFails` — Verify rule AConnectionThatCannotBeMadeFails succeeds when all preconditions are met | (none) |
+| `rule-success.ADropWhileWatchingReconnectsAtOnce` — Verify rule ADropWhileWatchingReconnectsAtOnce succeeds when all preconditions are met | (none) |
 | `rule-success.ADroppedLinkIsRemadeWithoutAsking` — Verify rule ADroppedLinkIsRemadeWithoutAsking succeeds when all preconditions are met | (none) |
 | `rule-success.ALostLinkIsDropped` — Verify rule ALostLinkIsDropped succeeds when all preconditions are met | (none) |
+| `rule-success.ARecentUnlockStandsInForTheFingerprint` — Verify rule ARecentUnlockStandsInForTheFingerprint succeeds when all preconditions are met | (none) |
+| `rule-success.ARefusedSavedPasswordIsReplaced` — Verify rule ARefusedSavedPasswordIsReplaced succeeds when all preconditions are met | (none) |
 | `rule-success.AWrongPasswordIsAskedForAgain` — Verify rule AWrongPasswordIsAskedForAgain succeeds when all preconditions are met | (none) |
 | `rule-success.AnAcceptedPasswordOpensTheConnection` — Verify rule AnAcceptedPasswordOpensTheConnection succeeds when all preconditions are met | (none) |
 | `rule-success.AnOpenLinkIsKeptAlive` — Verify rule AnOpenLinkIsKeptAlive succeeds when all preconditions are met | (none) |
-| `rule-success.AnUnreachableHostSuggestsTailscale` — Verify rule AnUnreachableHostSuggestsTailscale succeeds when all preconditions are met | (none) |
-| `rule-success.CancellingThePasswordConnectsNothing` — Verify rule CancellingThePasswordConnectsNothing succeeds when all preconditions are met | (none) |
-| `rule-success.GivingThePasswordConnects` — Verify rule GivingThePasswordConnects succeeds when all preconditions are met | (none) |
+| `rule-success.AnUnreachableHostIsTriedAgainForThirtySeconds` — Verify rule AnUnreachableHostIsTriedAgainForThirtySeconds succeeds when all preconditions are met | (none) |
 | `rule-success.LeavingTheHostClosesTheConnection` — Verify rule LeavingTheHostClosesTheConnection succeeds when all preconditions are met | (none) |
+| `rule-success.NothingSavedAsksForNoFingerprint` — Verify rule NothingSavedAsksForNoFingerprint succeeds when all preconditions are met | (none) |
+| `rule-success.OpeningTheAppAsksForTheFingerprint` — Verify rule OpeningTheAppAsksForTheFingerprint succeeds when all preconditions are met | (none) |
 | `rule-success.ReturningToTheAppRemakesADroppedLink` — Verify rule ReturningToTheAppRemakesADroppedLink succeeds when all preconditions are met | (none) |
-| `rule-success.TappingAHostAsksForItsPassword` — Verify rule TappingAHostAsksForItsPassword succeeds when all preconditions are met | (none) |
+| `rule-success.TheFingerprintConnectsToWhereTheOwnerLastWas` — Verify rule TheFingerprintConnectsToWhereTheOwnerLastWas succeeds when all preconditions are met | (none) |
+| `rule-success.TheFingerprintFallsBackToThePhonesPin` — Verify rule TheFingerprintFallsBackToThePhonesPin succeeds when all preconditions are met | (none) |
+| `rule-success.TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint` — Verify rule TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint succeeds when all preconditions are met | (none) |
 | `rule-success.TheKeyIsCheckedBeforeThePasswordIsSent` — Verify rule TheKeyIsCheckedBeforeThePasswordIsSent succeeds when all preconditions are met | (none) |
 | `rule-success.ThePasswordAnswersEitherWayOfAsking` — Verify rule ThePasswordAnswersEitherWayOfAsking succeeds when all preconditions are met | (none) |
+| `rule-success.ThePhonesPinReleasesThePasswordToo` — Verify rule ThePhonesPinReleasesThePasswordToo succeeds when all preconditions are met | (none) |
+| `rule-success.WithNoFingerprintThePhonesPinIsEnough` — Verify rule WithNoFingerprintThePhonesPinIsEnough succeeds when all preconditions are met | (none) |
 
 ### surface_actor (2)
 
@@ -135,7 +163,7 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 |---|---|
 | `when-set.AConnectionThatCannotBeMadeFails.Connection.failure` — Verify rule AConnectionThatCannotBeMadeFails sets Connection.failure when transitioning status from connecting to failed (entering when set {failed}) | (none) |
 
-## hosts.allium (40)
+## hosts.allium (43)
 
 ### config_default (3)
 
@@ -159,6 +187,12 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 | `entity-fields.Phone` — Verify all declared fields on Phone are present with correct types | (none) |
 | `entity-fields.TrustedKey` — Verify all declared fields on TrustedKey are present with correct types | (none) |
 
+### entity_optional (1)
+
+| obligation | test |
+|---|---|
+| `entity-optional.Phone.last_host` — Verify optional field Phone.last_host accepts null and non-null values | (none) |
+
 ### invariant (2)
 
 | obligation | test |
@@ -166,20 +200,21 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 | `invariant.AHostHasANameAUserAndAPort` — Verify invariant AHostHasANameAUserAndAPort holds after every state-changing rule that touches constrained entities | (none) |
 | `invariant.OneTrustedKeyPerHost` — Verify invariant OneTrustedKeyPerHost holds after every state-changing rule that touches constrained entities | (none) |
 
-### rule_entity_creation (1)
+### rule_entity_creation (2)
 
 | obligation | test |
 |---|---|
-| `rule-entity-creation.TrustingAKeyKeepsIt.1` — Verify entity creation in rule TrustingAKeyKeepsIt ensures clause produces the specified fields | (none) |
+| `rule-entity-creation.AFirstKeyIsTrustedSilently.1` — Verify entity creation in rule AFirstKeyIsTrustedSilently ensures clause produces the specified fields | (none) |
+| `rule-entity-creation.ConfirmingTheNewKeyReplacesTheOldAndLogsIt.1` — Verify entity creation in rule ConfirmingTheNewKeyReplacesTheOldAndLogsIt ensures clause produces the specified fields | (none) |
 
 ### rule_failure (11)
 
 | obligation | test |
 |---|---|
 | `rule-failure.ABlankPortIsTheDefault.1` — Verify rule ABlankPortIsTheDefault is rejected when requires clause fails | (none) |
-| `rule-failure.AChangedKeyIsAWarning.1` — Verify rule AChangedKeyIsAWarning is rejected when requires clause fails | (none) |
-| `rule-failure.AChangedKeyIsAWarning.2` — Verify rule AChangedKeyIsAWarning is rejected when requires clause fails | (none) |
-| `rule-failure.AFirstKeyIsPutToTheOwner.1` — Verify rule AFirstKeyIsPutToTheOwner is rejected when requires clause fails | (none) |
+| `rule-failure.AChangedKeyStopsAndWarns.1` — Verify rule AChangedKeyStopsAndWarns is rejected when requires clause fails | (none) |
+| `rule-failure.AChangedKeyStopsAndWarns.2` — Verify rule AChangedKeyStopsAndWarns is rejected when requires clause fails | (none) |
+| `rule-failure.AFirstKeyIsTrustedSilently.1` — Verify rule AFirstKeyIsTrustedSilently is rejected when requires clause fails | (none) |
 | `rule-failure.AHostWithoutANameOrUserIsRefused.1` — Verify rule AHostWithoutANameOrUserIsRefused is rejected when requires clause fails | (none) |
 | `rule-failure.AKnownKeyIsAcceptedSilently.1` — Verify rule AKnownKeyIsAcceptedSilently is rejected when requires clause fails | (none) |
 | `rule-failure.APortOutsideTheRangeIsRefused.1` — Verify rule APortOutsideTheRangeIsRefused is rejected when requires clause fails | (none) |
@@ -188,24 +223,25 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 | `rule-failure.EditingAHostAtTheSameAddressKeepsItsKey.1` — Verify rule EditingAHostAtTheSameAddressKeepsItsKey is rejected when requires clause fails | (none) |
 | `rule-failure.EditingAHostToANewAddressForgetsItsKey.1` — Verify rule EditingAHostToANewAddressForgetsItsKey is rejected when requires clause fails | (none) |
 
-### rule_success (14)
+### rule_success (15)
 
 | obligation | test |
 |---|---|
 | `rule-success.ABlankPortIsTheDefault` — Verify rule ABlankPortIsTheDefault succeeds when all preconditions are met | (none) |
-| `rule-success.AChangedKeyIsAWarning` — Verify rule AChangedKeyIsAWarning succeeds when all preconditions are met | (none) |
-| `rule-success.AFirstKeyIsPutToTheOwner` — Verify rule AFirstKeyIsPutToTheOwner succeeds when all preconditions are met | (none) |
+| `rule-success.AChangedKeyStopsAndWarns` — Verify rule AChangedKeyStopsAndWarns succeeds when all preconditions are met | (none) |
+| `rule-success.AFirstKeyIsTrustedSilently` — Verify rule AFirstKeyIsTrustedSilently succeeds when all preconditions are met | (none) |
 | `rule-success.AHostWithoutANameOrUserIsRefused` — Verify rule AHostWithoutANameOrUserIsRefused succeeds when all preconditions are met | (none) |
 | `rule-success.AKnownKeyIsAcceptedSilently` — Verify rule AKnownKeyIsAcceptedSilently succeeds when all preconditions are met | (none) |
 | `rule-success.APortOutsideTheRangeIsRefused` — Verify rule APortOutsideTheRangeIsRefused succeeds when all preconditions are met | (none) |
 | `rule-success.AddingAHostKeepsIt` — Verify rule AddingAHostKeepsIt succeeds when all preconditions are met | (none) |
+| `rule-success.ConfirmingTheNewKeyReplacesTheOldAndLogsIt` — Verify rule ConfirmingTheNewKeyReplacesTheOldAndLogsIt succeeds when all preconditions are met | (none) |
 | `rule-success.EditingAHostAtTheSameAddressKeepsItsKey` — Verify rule EditingAHostAtTheSameAddressKeepsItsKey succeeds when all preconditions are met | (none) |
 | `rule-success.EditingAHostToANewAddressForgetsItsKey` — Verify rule EditingAHostToANewAddressForgetsItsKey succeeds when all preconditions are met | (none) |
 | `rule-success.NamesAreTrimmed` — Verify rule NamesAreTrimmed succeeds when all preconditions are met | (none) |
 | `rule-success.RejectingAKeyEndsTheConnection` — Verify rule RejectingAKeyEndsTheConnection succeeds when all preconditions are met | (none) |
 | `rule-success.RemovingAHostForgetsItAndItsKey` — Verify rule RemovingAHostForgetsItAndItsKey succeeds when all preconditions are met | (none) |
 | `rule-success.TheHostListSurvivesARestart` — Verify rule TheHostListSurvivesARestart succeeds when all preconditions are met | (none) |
-| `rule-success.TrustingAKeyKeepsIt` — Verify rule TrustingAKeyKeepsIt succeeds when all preconditions are met | (none) |
+| `rule-success.TrustingTheNewKeyAsksToConfirm` — Verify rule TrustingTheNewKeyAsksToConfirm succeeds when all preconditions are met | (none) |
 
 ### surface_actor (2)
 
@@ -227,87 +263,120 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 | `surface-provides.TheHostList` — Verify provided operations on TheHostList appear/hide based on when conditions | (none) |
 | `surface-provides.TheKeyQuestion` — Verify provided operations on TheKeyQuestion appear/hide based on when conditions | (none) |
 
-## sessions.allium (60)
+## sessions.allium (92)
 
-### config_default (2)
+### config_default (1)
 
 | obligation | test |
 |---|---|
 | `config-default.commands_offered` — Verify config parameter commands_offered has its declared default | (none) |
-| `config-default.name_for_a_shell` — Verify config parameter name_for_a_shell has its declared default | (none) |
 
 ### entity_fields (4)
 
 | obligation | test |
 |---|---|
 | `entity-fields.Attachment` — Verify all declared fields on Attachment are present with correct types | (none) |
-| `entity-fields.SessionList` — Verify all declared fields on SessionList are present with correct types | (none) |
-| `entity-fields.SessionName` — Verify all declared fields on SessionName are present with correct types | (none) |
+| `entity-fields.RemcodeSession` — Verify all declared fields on RemcodeSession are present with correct types | (none) |
 | `entity-fields.TmuxSession` — Verify all declared fields on TmuxSession are present with correct types | (none) |
+| `entity-fields.TmuxSessionsOnHost` — Verify all declared fields on TmuxSessionsOnHost are present with correct types | (none) |
 
-### entity_optional (2)
+### entity_optional (3)
 
 | obligation | test |
 |---|---|
-| `entity-optional.SessionList.problem` — Verify optional field SessionList.problem accepts null and non-null values | (none) |
+| `entity-optional.RemcodeSession.last_connected` — Verify optional field RemcodeSession.last_connected accepts null and non-null values | (none) |
 | `entity-optional.TmuxSession.last_activity` — Verify optional field TmuxSession.last_activity accepts null and non-null values | (none) |
+| `entity-optional.TmuxSessionsOnHost.problem` — Verify optional field TmuxSessionsOnHost.problem accepts null and non-null values | (none) |
 
-### invariant (3)
+### invariant (6)
 
 | obligation | test |
 |---|---|
-| `invariant.ASessionNameHoldsOnlySafeCharacters` — Verify invariant ASessionNameHoldsOnlySafeCharacters holds after every state-changing rule that touches constrained entities | (none) |
-| `invariant.SessionsAreMostRecentFirst` — Verify invariant SessionsAreMostRecentFirst holds after every state-changing rule that touches constrained entities | (none) |
-| `invariant.ThePhoneNeverEndsASession` — Verify invariant ThePhoneNeverEndsASession holds after every state-changing rule that touches constrained entities | (none) |
+| `invariant.ARemcodeSessionNameIsAlsoAValidTmuxName` — Verify invariant ARemcodeSessionNameIsAlsoAValidTmuxName holds after every state-changing rule that touches constrained entities | (none) |
+| `invariant.ASessionEndsOnlyWhenTheOwnerConfirmsEndingIt` — Verify invariant ASessionEndsOnlyWhenTheOwnerConfirmsEndingIt holds after every state-changing rule that touches constrained entities | (none) |
+| `invariant.RemcodeSessionNamesAreUniquePerHost` — Verify invariant RemcodeSessionNamesAreUniquePerHost holds after every state-changing rule that touches constrained entities | (none) |
+| `invariant.RunningTmuxSessionsAreMostRecentFirst` — Verify invariant RunningTmuxSessionsAreMostRecentFirst holds after every state-changing rule that touches constrained entities | (none) |
+| `invariant.TheSessionListIsMostRecentFirst` — Verify invariant TheSessionListIsMostRecentFirst holds after every state-changing rule that touches constrained entities | (none) |
+| `invariant.TheTmuxServerAndWindowsAreNeverEnded` — Verify invariant TheTmuxServerAndWindowsAreNeverEnded holds after every state-changing rule that touches constrained entities | (none) |
 
 ### rule_entity_creation (2)
 
 | obligation | test |
 |---|---|
-| `rule-entity-creation.AnOpenConnectionListsItsSessions.1` — Verify entity creation in rule AnOpenConnectionListsItsSessions ensures clause produces the specified fields | (none) |
 | `rule-entity-creation.AttachingOpensATmuxClientInAPty.1` — Verify entity creation in rule AttachingOpensATmuxClientInAPty ensures clause produces the specified fields | (none) |
+| `rule-entity-creation.PickingAHostShowsItsRunningTmuxSessions.1` — Verify entity creation in rule PickingAHostShowsItsRunningTmuxSessions ensures clause produces the specified fields | (none) |
 
-### rule_failure (18)
+### rule_failure (28)
 
 | obligation | test |
 |---|---|
-| `rule-failure.ADirectoryStartingWithATildeIsTheHostsHome.1` — Verify rule ADirectoryStartingWithATildeIsTheHostsHome is rejected when requires clause fails | (none) |
+| `rule-failure.AChangedCommandWaitsForTheNextSetUp.1` — Verify rule AChangedCommandWaitsForTheNextSetUp is rejected when requires clause fails | (none) |
 | `rule-failure.ADroppedLinkDetaches.1` — Verify rule ADroppedLinkDetaches is rejected when requires clause fails | (none) |
 | `rule-failure.ADroppedLinkDetaches.2` — Verify rule ADroppedLinkDetaches is rejected when requires clause fails | (none) |
-| `rule-failure.ANewSessionIsCreatedDetachedThenAttached.1` — Verify rule ANewSessionIsCreatedDetachedThenAttached is rejected when requires clause fails | (none) |
-| `rule-failure.ANewSessionIsNamedForWhatItRuns.1` — Verify rule ANewSessionIsNamedForWhatItRuns is rejected when requires clause fails | (none) |
+| `rule-failure.AFolderStartingWithATildeIsTheHostsHome.1` — Verify rule AFolderStartingWithATildeIsTheHostsHome is rejected when requires clause fails | (none) |
+| `rule-failure.AMissingCommandIsTheShellsToReport.1` — Verify rule AMissingCommandIsTheShellsToReport is rejected when requires clause fails | (none) |
+| `rule-failure.AMissingFolderStopsTheSetUp.1` — Verify rule AMissingFolderStopsTheSetUp is rejected when requires clause fails | (none) |
+| `rule-failure.AMissingFolderStopsTheSetUp.2` — Verify rule AMissingFolderStopsTheSetUp is rejected when requires clause fails | (none) |
+| `rule-failure.AMissingTmuxSessionIsSetUpFirst.1` — Verify rule AMissingTmuxSessionIsSetUpFirst is rejected when requires clause fails | (none) |
+| `rule-failure.AMissingTmuxSessionIsSetUpFirst.2` — Verify rule AMissingTmuxSessionIsSetUpFirst is rejected when requires clause fails | (none) |
 | `rule-failure.ARemadeLinkReattaches.1` — Verify rule ARemadeLinkReattaches is rejected when requires clause fails | (none) |
 | `rule-failure.ARemadeLinkReattaches.2` — Verify rule ARemadeLinkReattaches is rejected when requires clause fails | (none) |
 | `rule-failure.ARemadeLinkReattaches.3` — Verify rule ARemadeLinkReattaches is rejected when requires clause fails | (none) |
 | `rule-failure.ASessionEndingOnTheHostIsSaid.1` — Verify rule ASessionEndingOnTheHostIsSaid is rejected when requires clause fails | (none) |
 | `rule-failure.ASessionEndingOnTheHostIsSaid.2` — Verify rule ASessionEndingOnTheHostIsSaid is rejected when requires clause fails | (none) |
-| `rule-failure.AnExistingNameAttachesInstead.1` — Verify rule AnExistingNameAttachesInstead is rejected when requires clause fails | (none) |
+| `rule-failure.AddingARemcodeSessionSavesAndOpensIt.1` — Verify rule AddingARemcodeSessionSavesAndOpensIt is rejected when requires clause fails | (none) |
+| `rule-failure.AnEmptyAppPointsAtTheButton.1` — Verify rule AnEmptyAppPointsAtTheButton is rejected when requires clause fails | (none) |
+| `rule-failure.AnExistingTmuxSessionIsJoinedAsItIs.1` — Verify rule AnExistingTmuxSessionIsJoinedAsItIs is rejected when requires clause fails | (none) |
 | `rule-failure.AttachingOpensATmuxClientInAPty.1` — Verify rule AttachingOpensATmuxClientInAPty is rejected when requires clause fails | (none) |
+| `rule-failure.ChoosingAnotherSessionSwitchesToIt.1` — Verify rule ChoosingAnotherSessionSwitchesToIt is rejected when requires clause fails | (none) |
+| `rule-failure.DeletingASessionCanEndItsTmuxSessionToo.1` — Verify rule DeletingASessionCanEndItsTmuxSessionToo is rejected when requires clause fails | (none) |
+| `rule-failure.DeletingASessionKeepsItsTmuxSessionByDefault.1` — Verify rule DeletingASessionKeepsItsTmuxSessionByDefault is rejected when requires clause fails | (none) |
 | `rule-failure.DetachingLeavesTheSessionRunning.1` — Verify rule DetachingLeavesTheSessionRunning is rejected when requires clause fails | (none) |
+| `rule-failure.EditingASessionChangesOnlyThePhonesEntry.1` — Verify rule EditingASessionChangesOnlyThePhonesEntry is rejected when requires clause fails | (none) |
 | `rule-failure.NoTmuxIsAProblem.1` — Verify rule NoTmuxIsAProblem is rejected when requires clause fails | (none) |
+| `rule-failure.NoTmuxOnTheHostStopsTheOpening.1` — Verify rule NoTmuxOnTheHostStopsTheOpening is rejected when requires clause fails | (none) |
 | `rule-failure.NoTmuxServerIsAnEmptyList.1` — Verify rule NoTmuxServerIsAnEmptyList is rejected when requires clause fails | (none) |
-| `rule-failure.TheCommandIsTypedIntoTheShell.1` — Verify rule TheCommandIsTypedIntoTheShell is rejected when requires clause fails | (none) |
-| `rule-failure.TheCommandIsTypedIntoTheShell.2` — Verify rule TheCommandIsTypedIntoTheShell is rejected when requires clause fails | (none) |
+| `rule-failure.TheFingerprintReturnsToTheLastSession.1` — Verify rule TheFingerprintReturnsToTheLastSession is rejected when requires clause fails | (none) |
 | `rule-failure.TheFirstScreenMeansAttached.1` — Verify rule TheFirstScreenMeansAttached is rejected when requires clause fails | (none) |
 
-### rule_success (17)
+### rule_success (37)
 
 | obligation | test |
 |---|---|
-| `rule-success.ADirectoryStartingWithATildeIsTheHostsHome` — Verify rule ADirectoryStartingWithATildeIsTheHostsHome succeeds when all preconditions are met | (none) |
+| `rule-success.AChangedCommandWaitsForTheNextSetUp` — Verify rule AChangedCommandWaitsForTheNextSetUp succeeds when all preconditions are met | (none) |
 | `rule-success.ADroppedLinkDetaches` — Verify rule ADroppedLinkDetaches succeeds when all preconditions are met | (none) |
-| `rule-success.ANewSessionIsCreatedDetachedThenAttached` — Verify rule ANewSessionIsCreatedDetachedThenAttached succeeds when all preconditions are met | (none) |
-| `rule-success.ANewSessionIsNamedForWhatItRuns` — Verify rule ANewSessionIsNamedForWhatItRuns succeeds when all preconditions are met | (none) |
+| `rule-success.AFolderStartingWithATildeIsTheHostsHome` — Verify rule AFolderStartingWithATildeIsTheHostsHome succeeds when all preconditions are met | (none) |
+| `rule-success.AMissingCommandIsTheShellsToReport` — Verify rule AMissingCommandIsTheShellsToReport succeeds when all preconditions are met | (none) |
+| `rule-success.AMissingFolderStopsTheSetUp` — Verify rule AMissingFolderStopsTheSetUp succeeds when all preconditions are met | (none) |
+| `rule-success.AMissingTmuxSessionIsSetUpFirst` — Verify rule AMissingTmuxSessionIsSetUpFirst succeeds when all preconditions are met | (none) |
+| `rule-success.APickedRunningSessionFillsInItsCommandAndFolder` — Verify rule APickedRunningSessionFillsInItsCommandAndFolder succeeds when all preconditions are met | (none) |
 | `rule-success.ARemadeLinkReattaches` — Verify rule ARemadeLinkReattaches succeeds when all preconditions are met | (none) |
+| `rule-success.ARunningSessionAlreadyAddedIsMarked` — Verify rule ARunningSessionAlreadyAddedIsMarked succeeds when all preconditions are met | (none) |
 | `rule-success.ASessionEndingOnTheHostIsSaid` — Verify rule ASessionEndingOnTheHostIsSaid succeeds when all preconditions are met | (none) |
-| `rule-success.AnExistingNameAttachesInstead` — Verify rule AnExistingNameAttachesInstead succeeds when all preconditions are met | (none) |
-| `rule-success.AnOpenConnectionListsItsSessions` — Verify rule AnOpenConnectionListsItsSessions succeeds when all preconditions are met | (none) |
+| `rule-success.AddingARemcodeSessionSavesAndOpensIt` — Verify rule AddingARemcodeSessionSavesAndOpensIt succeeds when all preconditions are met | (none) |
+| `rule-success.AddingASessionPicksAHost` — Verify rule AddingASessionPicksAHost succeeds when all preconditions are met | (none) |
+| `rule-success.AnEmptyAppPointsAtTheButton` — Verify rule AnEmptyAppPointsAtTheButton succeeds when all preconditions are met | (none) |
+| `rule-success.AnExistingTmuxSessionIsJoinedAsItIs` — Verify rule AnExistingTmuxSessionIsJoinedAsItIs succeeds when all preconditions are met | (none) |
 | `rule-success.AttachingOpensATmuxClientInAPty` — Verify rule AttachingOpensATmuxClientInAPty succeeds when all preconditions are met | (none) |
+| `rule-success.ChoosingAnotherSessionSwitchesToIt` — Verify rule ChoosingAnotherSessionSwitchesToIt succeeds when all preconditions are met | (none) |
+| `rule-success.ConfirmingEndsTheTmuxSession` — Verify rule ConfirmingEndsTheTmuxSession succeeds when all preconditions are met | (none) |
+| `rule-success.DeletingAHostDeletesItsSessions` — Verify rule DeletingAHostDeletesItsSessions succeeds when all preconditions are met | (none) |
+| `rule-success.DeletingASessionCanEndItsTmuxSessionToo` — Verify rule DeletingASessionCanEndItsTmuxSessionToo succeeds when all preconditions are met | (none) |
+| `rule-success.DeletingASessionKeepsItsTmuxSessionByDefault` — Verify rule DeletingASessionKeepsItsTmuxSessionByDefault succeeds when all preconditions are met | (none) |
 | `rule-success.DetachingLeavesTheSessionRunning` — Verify rule DetachingLeavesTheSessionRunning succeeds when all preconditions are met | (none) |
+| `rule-success.EditingASessionChangesOnlyThePhonesEntry` — Verify rule EditingASessionChangesOnlyThePhonesEntry succeeds when all preconditions are met | (none) |
+| `rule-success.EndingAlwaysAsksFirst` — Verify rule EndingAlwaysAsksFirst succeeds when all preconditions are met | (none) |
+| `rule-success.EndingFromTheListKeepsThePhonesEntry` — Verify rule EndingFromTheListKeepsThePhonesEntry succeeds when all preconditions are met | (none) |
+| `rule-success.GettingIntoASessionRecordsWhen` — Verify rule GettingIntoASessionRecordsWhen succeeds when all preconditions are met | (none) |
+| `rule-success.NewHostAddsTheHostThenAndThere` — Verify rule NewHostAddsTheHostThenAndThere succeeds when all preconditions are met | (none) |
 | `rule-success.NoTmuxIsAProblem` — Verify rule NoTmuxIsAProblem succeeds when all preconditions are met | (none) |
+| `rule-success.NoTmuxOnTheHostStopsTheOpening` — Verify rule NoTmuxOnTheHostStopsTheOpening succeeds when all preconditions are met | (none) |
 | `rule-success.NoTmuxServerIsAnEmptyList` — Verify rule NoTmuxServerIsAnEmptyList succeeds when all preconditions are met | (none) |
-| `rule-success.RefreshingReadsTheListAgain` — Verify rule RefreshingReadsTheListAgain succeeds when all preconditions are met | (none) |
-| `rule-success.TheCommandIsTypedIntoTheShell` — Verify rule TheCommandIsTypedIntoTheShell succeeds when all preconditions are met | (none) |
+| `rule-success.OpeningARemcodeSessionAttachesToIt` — Verify rule OpeningARemcodeSessionAttachesToIt succeeds when all preconditions are met | (none) |
+| `rule-success.PickingAHostShowsItsRunningTmuxSessions` — Verify rule PickingAHostShowsItsRunningTmuxSessions succeeds when all preconditions are met | (none) |
+| `rule-success.RefreshingReadsThemAgain` — Verify rule RefreshingReadsThemAgain succeeds when all preconditions are met | (none) |
+| `rule-success.TheButtonShowsEverySessionAndAddNew` — Verify rule TheButtonShowsEverySessionAndAddNew succeeds when all preconditions are met | (none) |
+| `rule-success.TheFingerprintReturnsToTheLastSession` — Verify rule TheFingerprintReturnsToTheLastSession succeeds when all preconditions are met | (none) |
 | `rule-success.TheFirstScreenMeansAttached` — Verify rule TheFirstScreenMeansAttached succeeds when all preconditions are met | (none) |
 | `rule-success.ThePtyStartsAtTheLaidOutSize` — Verify rule ThePtyStartsAtTheLaidOutSize succeeds when all preconditions are met | (none) |
 | `rule-success.TmuxIsLookedForWhereItIsUsuallyInstalled` — Verify rule TmuxIsLookedForWhereItIsUsuallyInstalled succeeds when all preconditions are met | (none) |
@@ -348,20 +417,13 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 |---|---|
 | `transition-rejected.Attachment.status` — Verify undeclared transitions on Attachment.status are rejected | (none) |
 
-### value_equality (1)
-
-| obligation | test |
-|---|---|
-| `value-equality.SessionName` — Verify value type SessionName has structural equality | (none) |
-
 ## terminal.allium (64)
 
-### config_default (6)
+### config_default (5)
 
 | obligation | test |
 |---|---|
 | `config-default.default_font` — Verify config parameter default_font has its declared default | (none) |
-| `config-default.font_step` — Verify config parameter font_step has its declared default | (none) |
 | `config-default.largest_font` — Verify config parameter largest_font has its declared default | (none) |
 | `config-default.pause_before_enter` — Verify config parameter pause_before_enter has its declared default | (none) |
 | `config-default.scroll_threshold_in_pixels` — Verify config parameter scroll_threshold_in_pixels has its declared default | (none) |
@@ -387,59 +449,60 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 | `invariant.NothingIsDrawnUnderTheSystemsInsets` — Verify invariant NothingIsDrawnUnderTheSystemsInsets holds after every state-changing rule that touches constrained entities | (none) |
 | `invariant.TheFontStaysInRange` — Verify invariant TheFontStaysInRange holds after every state-changing rule that touches constrained entities | (none) |
 
-### rule_failure (22)
+### rule_failure (20)
 
 | obligation | test |
 |---|---|
-| `rule-failure.AHeldModifierAppliesToTheNextKeyOnly.1` — Verify rule AHeldModifierAppliesToTheNextKeyOnly is rejected when requires clause fails | (none) |
+| `rule-failure.AHeldCtrlAppliesToTheNextKeyOnly.1` — Verify rule AHeldCtrlAppliesToTheNextKeyOnly is rejected when requires clause fails | (none) |
+| `rule-failure.AHeldCtrlAppliesToTheNextKeyOnly.2` — Verify rule AHeldCtrlAppliesToTheNextKeyOnly is rejected when requires clause fails | (none) |
 | `rule-failure.AModifierWithNoMeaningSendsTheTextAsItIs.1` — Verify rule AModifierWithNoMeaningSendsTheTextAsItIs is rejected when requires clause fails | (none) |
 | `rule-failure.AModifierWithNoMeaningSendsTheTextAsItIs.2` — Verify rule AModifierWithNoMeaningSendsTheTextAsItIs is rejected when requires clause fails | (none) |
-| `rule-failure.ANewSizeIsSentToThePty.1` — Verify rule ANewSizeIsSentToThePty is rejected when requires clause fails | (none) |
+| `rule-failure.ANewSizeIsTaken.1` — Verify rule ANewSizeIsTaken is rejected when requires clause fails | (none) |
 | `rule-failure.ASmallMovementIsATap.1` — Verify rule ASmallMovementIsATap is rejected when requires clause fails | (none) |
+| `rule-failure.AStripKeySendsItsKey.1` — Verify rule AStripKeySendsItsKey is rejected when requires clause fails | (none) |
+| `rule-failure.ASwipeIsSentAsTheMouseWheel.1` — Verify rule ASwipeIsSentAsTheMouseWheel is rejected when requires clause fails | (none) |
 | `rule-failure.AnEmptyMessageSendsNothing.1` — Verify rule AnEmptyMessageSendsNothing is rejected when requires clause fails | (none) |
-| `rule-failure.AnExtraKeySendsItsSequence.1` — Verify rule AnExtraKeySendsItsSequence is rejected when requires clause fails | (none) |
-| `rule-failure.InsertingAComposedMessagePastesWithoutEnter.1` — Verify rule InsertingAComposedMessagePastesWithoutEnter is rejected when requires clause fails | (none) |
-| `rule-failure.LandscapeShowsOneCompactRow.1` — Verify rule LandscapeShowsOneCompactRow is rejected when requires clause fails | (none) |
-| `rule-failure.PortraitShowsTwoRowsOfKeys.1` — Verify rule PortraitShowsTwoRowsOfKeys is rejected when requires clause fails | (none) |
+| `rule-failure.LandscapeShowsAShorterStrip.1` — Verify rule LandscapeShowsAShorterStrip is rejected when requires clause fails | (none) |
+| `rule-failure.LandscapeStillShowsTroubleOnTheTerminal.1` — Verify rule LandscapeStillShowsTroubleOnTheTerminal is rejected when requires clause fails | (none) |
+| `rule-failure.LandscapeStillShowsTroubleOnTheTerminal.2` — Verify rule LandscapeStillShowsTroubleOnTheTerminal is rejected when requires clause fails | (none) |
+| `rule-failure.NewOutputLeavesTheOwnerWhereTheyAre.1` — Verify rule NewOutputLeavesTheOwnerWhereTheyAre is rejected when requires clause fails | (none) |
+| `rule-failure.PortraitShowsTheStripAcrossTheWidth.1` — Verify rule PortraitShowsTheStripAcrossTheWidth is rejected when requires clause fails | (none) |
 | `rule-failure.SendingAComposedMessagePastesThenPressesEnter.1` — Verify rule SendingAComposedMessagePastesThenPressesEnter is rejected when requires clause fails | (none) |
-| `rule-failure.SwipingDownScrollsBack.1` — Verify rule SwipingDownScrollsBack is rejected when requires clause fails | (none) |
-| `rule-failure.SwipingUpAtTheBottomDoesNothing.1` — Verify rule SwipingUpAtTheBottomDoesNothing is rejected when requires clause fails | (none) |
-| `rule-failure.SwipingUpAtTheBottomDoesNothing.2` — Verify rule SwipingUpAtTheBottomDoesNothing is rejected when requires clause fails | (none) |
-| `rule-failure.SwipingUpScrollsForward.1` — Verify rule SwipingUpScrollsForward is rejected when requires clause fails | (none) |
-| `rule-failure.SwipingUpScrollsForward.2` — Verify rule SwipingUpScrollsForward is rejected when requires clause fails | (none) |
-| `rule-failure.TappingAltHoldsOrReleasesIt.1` — Verify rule TappingAltHoldsOrReleasesIt is rejected when requires clause fails | (none) |
-| `rule-failure.TappingBackToBottomLeavesCopyMode.1` — Verify rule TappingBackToBottomLeavesCopyMode is rejected when requires clause fails | (none) |
+| `rule-failure.TappingBackToLatestReturnsToTheBottom.1` — Verify rule TappingBackToLatestReturnsToTheBottom is rejected when requires clause fails | (none) |
 | `rule-failure.TappingCtrlHoldsOrReleasesIt.1` — Verify rule TappingCtrlHoldsOrReleasesIt is rejected when requires clause fails | (none) |
 | `rule-failure.TypingGoesToTmux.1` — Verify rule TypingGoesToTmux is rejected when requires clause fails | (none) |
 | `rule-failure.TypingGoesToTmux.2` — Verify rule TypingGoesToTmux is rejected when requires clause fails | (none) |
 | `rule-failure.TypingWhileScrolledBackReturnsToTheBottom.1` — Verify rule TypingWhileScrolledBackReturnsToTheBottom is rejected when requires clause fails | (none) |
 
-### rule_success (25)
+### rule_success (28)
 
 | obligation | test |
 |---|---|
-| `rule-success.AHeldModifierAppliesToTheNextKeyOnly` — Verify rule AHeldModifierAppliesToTheNextKeyOnly succeeds when all preconditions are met | (none) |
+| `rule-success.AHeldCtrlAppliesToTheNextKeyOnly` — Verify rule AHeldCtrlAppliesToTheNextKeyOnly succeeds when all preconditions are met | (none) |
 | `rule-success.AModifierWithNoMeaningSendsTheTextAsItIs` — Verify rule AModifierWithNoMeaningSendsTheTextAsItIs succeeds when all preconditions are met | (none) |
-| `rule-success.ANewSizeIsSentToThePty` — Verify rule ANewSizeIsSentToThePty succeeds when all preconditions are met | (none) |
+| `rule-success.ANewSizeIsTaken` — Verify rule ANewSizeIsTaken succeeds when all preconditions are met | (none) |
 | `rule-success.ANewTerminalUsesTheSavedFont` — Verify rule ANewTerminalUsesTheSavedFont succeeds when all preconditions are met | (none) |
 | `rule-success.ASmallMovementIsATap` — Verify rule ASmallMovementIsATap succeeds when all preconditions are met | (none) |
+| `rule-success.AStripKeySendsItsKey` — Verify rule AStripKeySendsItsKey succeeds when all preconditions are met | (none) |
+| `rule-success.ASwipeIsSentAsTheMouseWheel` — Verify rule ASwipeIsSentAsTheMouseWheel succeeds when all preconditions are met | (none) |
 | `rule-success.AnEmptyMessageSendsNothing` — Verify rule AnEmptyMessageSendsNothing succeeds when all preconditions are met | (none) |
-| `rule-success.AnExtraKeySendsItsSequence` — Verify rule AnExtraKeySendsItsSequence succeeds when all preconditions are met | (none) |
 | `rule-success.ClosingTheSheetKeepsTheDraft` — Verify rule ClosingTheSheetKeepsTheDraft succeeds when all preconditions are met | (none) |
-| `rule-success.InsertingAComposedMessagePastesWithoutEnter` — Verify rule InsertingAComposedMessagePastesWithoutEnter succeeds when all preconditions are met | (none) |
-| `rule-success.LandscapeShowsOneCompactRow` — Verify rule LandscapeShowsOneCompactRow succeeds when all preconditions are met | (none) |
+| `rule-success.CopyingPutsTheSelectionOnTheClipboard` — Verify rule CopyingPutsTheSelectionOnTheClipboard succeeds when all preconditions are met | (none) |
+| `rule-success.LandscapeShowsAShorterStrip` — Verify rule LandscapeShowsAShorterStrip succeeds when all preconditions are met | (none) |
+| `rule-success.LandscapeStillShowsTroubleOnTheTerminal` — Verify rule LandscapeStillShowsTroubleOnTheTerminal succeeds when all preconditions are met | (none) |
+| `rule-success.LongPressingSelectsAWord` — Verify rule LongPressingSelectsAWord succeeds when all preconditions are met | (none) |
+| `rule-success.NewOutputLeavesTheOwnerWhereTheyAre` — Verify rule NewOutputLeavesTheOwnerWhereTheyAre succeeds when all preconditions are met | (none) |
+| `rule-success.OpeningASessionTurnsItsMouseOn` — Verify rule OpeningASessionTurnsItsMouseOn succeeds when all preconditions are met | (none) |
 | `rule-success.OutputIsDecodedAcrossChunks` — Verify rule OutputIsDecodedAcrossChunks succeeds when all preconditions are met | (none) |
 | `rule-success.PastingSendsTheClipboard` — Verify rule PastingSendsTheClipboard succeeds when all preconditions are met | (none) |
-| `rule-success.PortraitShowsTwoRowsOfKeys` — Verify rule PortraitShowsTwoRowsOfKeys succeeds when all preconditions are met | (none) |
+| `rule-success.PinchingZoomsTheText` — Verify rule PinchingZoomsTheText succeeds when all preconditions are met | (none) |
+| `rule-success.PortraitShowsTheStripAcrossTheWidth` — Verify rule PortraitShowsTheStripAcrossTheWidth succeeds when all preconditions are met | (none) |
 | `rule-success.SendingAComposedMessagePastesThenPressesEnter` — Verify rule SendingAComposedMessagePastesThenPressesEnter succeeds when all preconditions are met | (none) |
-| `rule-success.SwipingDownScrollsBack` — Verify rule SwipingDownScrollsBack succeeds when all preconditions are met | (none) |
-| `rule-success.SwipingUpAtTheBottomDoesNothing` — Verify rule SwipingUpAtTheBottomDoesNothing succeeds when all preconditions are met | (none) |
-| `rule-success.SwipingUpScrollsForward` — Verify rule SwipingUpScrollsForward succeeds when all preconditions are met | (none) |
-| `rule-success.TappingAltHoldsOrReleasesIt` — Verify rule TappingAltHoldsOrReleasesIt succeeds when all preconditions are met | (none) |
-| `rule-success.TappingBackToBottomLeavesCopyMode` — Verify rule TappingBackToBottomLeavesCopyMode succeeds when all preconditions are met | (none) |
+| `rule-success.TappingBackToLatestReturnsToTheBottom` — Verify rule TappingBackToLatestReturnsToTheBottom succeeds when all preconditions are met | (none) |
 | `rule-success.TappingCtrlHoldsOrReleasesIt` — Verify rule TappingCtrlHoldsOrReleasesIt succeeds when all preconditions are met | (none) |
-| `rule-success.TheFontGrowsAndShrinksInSteps` — Verify rule TheFontGrowsAndShrinksInSteps succeeds when all preconditions are met | (none) |
+| `rule-success.TheClientUsedLastSetsTheSize` — Verify rule TheClientUsedLastSetsTheSize succeeds when all preconditions are met | (none) |
 | `rule-success.TheScreenStaysOnWhileATerminalShows` — Verify rule TheScreenStaysOnWhileATerminalShows succeeds when all preconditions are met | (none) |
+| `rule-success.TmuxShowingHistoryIsScrolledBack` — Verify rule TmuxShowingHistoryIsScrolledBack succeeds when all preconditions are met | (none) |
 | `rule-success.TurningThePhoneKeepsTheAttachment` — Verify rule TurningThePhoneKeepsTheAttachment succeeds when all preconditions are met | (none) |
 | `rule-success.TypingGoesToTmux` — Verify rule TypingGoesToTmux succeeds when all preconditions are met | (none) |
 | `rule-success.TypingWhileScrolledBackReturnsToTheBottom` — Verify rule TypingWhileScrolledBackReturnsToTheBottom succeeds when all preconditions are met | (none) |

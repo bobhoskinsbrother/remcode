@@ -21,16 +21,33 @@ use "./connection.allium" as link
 ------------------------------------------------------------
 
 config {
-    -- Offered first when starting a session, in this order. The last is a
-    -- plain shell.
-    commands_offered: List<String> = ["claude", "opencode", ""]
-    -- What a session started with no command and no name is called.
-    name_for_a_shell: String = "shell"
+    -- Offered first when adding a remcode session, in this order.
+    commands_offered: List<String> = ["claude", "opencode"]
 }
 
 ------------------------------------------------------------
 -- Entities
 ------------------------------------------------------------
+
+-- What the owner adds on the phone and comes back to: a host, a name,
+-- the command to run and the folder to run it in. Saved the moment the
+-- owner finishes adding it. Not the same thing as the tmux session it
+-- reaches on the host.
+entity RemcodeSession {
+    host: hosts/Host
+    name: String
+    command: String              -- claude, opencode, or whatever the owner types
+    folder: String               -- on the host; a leading ~ is the owner's home there
+    last_connected: Timestamp?   -- the last time the app got into it; null is never
+    added: Timestamp
+}
+
+-- The list is most recently connected first. Sessions never connected come
+-- after all the others, the most recently added of them first.
+invariant TheSessionListIsMostRecentFirst {
+    for phone in hosts/Phone:
+        is_ordered_by_last_connected_then_added_descending(remcode_sessions_on(phone))
+}
 
 -- A tmux session as the host reports it.
 entity TmuxSession {
@@ -41,35 +58,60 @@ entity TmuxSession {
     last_activity: Timestamp?
 }
 
--- tmux forbids `.` and `:` in a session name, and a name is also typed into
--- a shell, so only letters, digits, `-` and `_` are kept: anything else
--- becomes `-`.
-value SessionName {
-    text: String
+-- A remcode session and the tmux session it reaches have one name. A tmux
+-- session already running under that name, whoever started it, is the one
+-- attached to. tmux forbids `.` and `:` in a name, so a remcode session's
+-- name holds only letters, digits, `-` and `_`.
+invariant ARemcodeSessionNameIsAlsoAValidTmuxName {
+    for session in RemcodeSession:
+        only_letters_digits_dash_underscore(session.name)
 }
 
-invariant ASessionNameHoldsOnlySafeCharacters {
-    for name in SessionName:
-        only_letters_digits_dash_underscore(name.text)
+invariant RemcodeSessionNamesAreUniquePerHost {
+    for session in RemcodeSession:
+        remcode_sessions_named(session.host, session.name).count = 1
 }
 
--- What the sessions list shows for one host.
-entity SessionList {
+-- The tmux sessions already running on a host, as shown when adding a
+-- remcode session there.
+entity TmuxSessionsOnHost {
     connection: link/Connection
     sessions: List<TmuxSession>
-    problem: String?             -- set when the list could not be read
+    problem: String?             -- set when they could not be read
 }
 
 ------------------------------------------------------------
 -- The promise
 ------------------------------------------------------------
 
--- Nothing remcode sends to a host ends a session, a window or the tmux
--- server. Detaching, leaving, losing the link, closing the app and Android
--- ending the process all leave every session running.
-invariant ThePhoneNeverEndsASession {
+-- remcode ends a tmux session only when the owner has chosen to end that
+-- one session and confirmed it. Nothing else ends one: detaching, leaving,
+-- switching, losing the link, closing the app, Android ending the process,
+-- deleting a remcode session or a host while choosing to keep it
+-- running. It never ends a window on its own, or the tmux server.
+invariant ASessionEndsOnlyWhenTheOwnerConfirmsEndingIt {
     for command in commands_sent_to_tmux():
-        not command.ends_a_session_window_or_server
+        command.ends_a_session implies
+            the_owner_confirmed_ending(command.session_name)
+}
+
+invariant TheTmuxServerAndWindowsAreNeverEnded {
+    for command in commands_sent_to_tmux():
+        not command.ends_a_window_or_the_server
+}
+
+-- Wherever ending is offered, keeping it running is the default, and
+-- ending asks the owner to confirm before anything is sent.
+rule EndingAlwaysAsksFirst {
+    when: OwnerAsksToEnd(phone, session)
+
+    ensures: the_owner_is_asked_to_confirm_ending(session)
+}
+
+rule ConfirmingEndsTheTmuxSession {
+    when: OwnerConfirmsEnding(phone, session)
+
+    ensures: tmux_ends_session(connection_to(session.host), session.name)
 }
 
 -- Detaching closes the pty, and a tmux client whose pty closes detaches.
@@ -88,25 +130,53 @@ rule DetachingLeavesTheSessionRunning {
 -- Listing
 ------------------------------------------------------------
 
--- The list is read as soon as the connection opens, and again on a pull
--- down or on coming back from a session.
-rule AnOpenConnectionListsItsSessions {
-    when: connection: link/Connection.status transitions_to open
+-- Adding a session, once its host is picked, connects to the host and
+-- shows the tmux sessions already running there, each with its name, its
+-- window count, whether a client such as the laptop is attached, and when
+-- it was last active. Tapping one adds it as a remcode session with its
+-- name filled in; typing a new name starts a fresh one.
+rule PickingAHostShowsItsRunningTmuxSessions {
+    when: HostPickedForNewSession(phone, host)
 
-    ensures: SessionList.created(connection: connection, sessions: sessions_on(connection.host), problem: null)
+    ensures: TmuxSessionsOnHost.created(
+        connection: connection_to(host),
+        sessions: sessions_on(host),
+        problem: null)
 }
 
-rule RefreshingReadsTheListAgain {
-    when: Refresh(phone, list) or ReturnFromSession(list)
+rule RefreshingReadsThemAgain {
+    when: RefreshRunning(phone, list)
 
     ensures: list.sessions = sessions_on(list.connection.host)
 }
 
--- Most recently active first, which on a phone is almost always the one
--- wanted.
-invariant SessionsAreMostRecentFirst {
-    for list in SessionList:
+-- Most recently active first.
+invariant RunningTmuxSessionsAreMostRecentFirst {
+    for list in TmuxSessionsOnHost:
         is_ordered_by_last_activity_descending(list.sessions)
+}
+
+-- A running tmux session picked to add still needs a command and a folder,
+-- for the day it has to be set up again. Both are filled in from what is
+-- running in it: the program in its active pane and the folder that pane is
+-- in, as tmux reports them. The owner can change either before adding. When
+-- the pane is only at a shell, the LLM having exited, the command is left
+-- for the owner to fill in, with the usual commands offered.
+rule APickedRunningSessionFillsInItsCommandAndFolder {
+    when: RunningSessionPicked(phone, list, running)
+
+    ensures: the_new_session_is_filled_in(
+        running.name,
+        if is_a_shell(running_program(running)): null else: running_program(running),
+        running_folder(running))
+}
+
+-- A tmux session that already has a remcode session on this phone is shown
+-- as such, so it is not added twice.
+rule ARunningSessionAlreadyAddedIsMarked {
+    when: HostPickedForNewSession(phone, host)
+
+    ensures: the_running_sessions_already_added_are_marked(phone, host)
 }
 
 -- No tmux server running is not a problem: it is a host with no sessions.
@@ -139,57 +209,224 @@ rule TmuxIsLookedForWhereItIsUsuallyInstalled {
 }
 
 ------------------------------------------------------------
--- Starting a session
+-- Remcode sessions
 ------------------------------------------------------------
 
--- A new session's name is the one typed, made safe; with none typed it is
--- named for its command, or `shell`, with -2, -3, ... added until it is
--- unused on the host.
-rule ANewSessionIsNamedForWhatItRuns {
-    when: StartSession(list, typed_name, command, directory)
-    requires: safe_name(typed_name) = ""
+-- The fingerprint takes the owner straight back into the remcode session
+-- they connected to most recently: its host and its tmux session, with
+-- no list in between.
+rule TheFingerprintReturnsToTheLastSession {
+    when: link/FingerprintAccepted(phone)
+    requires: remcode_sessions_on(phone).count > 0
 
-    ensures: the_new_session_is_named(first_unused(list,
-        if safe_name(first_word(command)) = "": config.name_for_a_shell
-        else: safe_name(first_word(command))))
+    ensures: OpenRemcodeSession(phone, most_recently_connected(remcode_sessions_on(phone)))
 }
 
-rule ANewSessionIsCreatedDetachedThenAttached {
-    when: StartSession(list, typed_name, command, directory)
-    requires: not session_exists(list, safe_name(typed_name))
+-- With no remcode session yet, the screen is a background pointing at the
+-- floating button, saying to tap it to add a new session.
+rule AnEmptyAppPointsAtTheButton {
+    when: AppOpened(phone)
+    requires: remcode_sessions_on(phone).count = 0
+
+    ensures: the_owner_is_shown_to_tap_the_button_to_add_a_session()
+}
+
+-- Adding a session picks its host from those already used, or "new
+-- host", which adds the host there and then. A host's password and
+-- fingerprint step happens once for the host, however many sessions are
+-- added to it.
+rule AddingASessionPicksAHost {
+    when: AddSessionStarted(phone)
+
+    ensures: the_owner_picks_from(phone.hosts, new_host())
+}
+
+rule NewHostAddsTheHostThenAndThere {
+    when: NewHostChosen(phone, label, hostname, username, port)
+
+    ensures: hosts/AddHost(phone, label, hostname, username, port)
+}
+
+-- Adding a remcode session saves it as soon as the owner finishes, and
+-- opens it.
+rule AddingARemcodeSessionSavesAndOpensIt {
+    when: AddRemcodeSession(phone, host, name, command, folder)
+    requires: name != "" and command != "" and folder != ""
+
+    ensures: OpenRemcodeSession(phone, RemcodeSession.created(
+        host: host,
+        name: name,
+        command: command,
+        folder: folder,
+        last_connected: null,
+        added: now))
+}
+
+-- Opening a remcode session connects to its host and attaches to its
+-- tmux session, and it becomes the one the fingerprint returns to.
+rule OpeningARemcodeSessionAttachesToIt {
+    when: OpenRemcodeSession(phone, session)
 
     ensures:
-        tmux_creates_detached(list.connection, safe_name(typed_name), directory)
-        Attach(list.connection, safe_name(typed_name))
+        phone.last_host = session.host
+        Attach(connection_to(session.host), session.name)
 }
 
--- The command is typed into the new session's shell rather than given to
--- tmux to run. So it runs with the owner's login PATH (where `claude` and
--- `opencode` live), and the session outlives the command: quitting the LLM
--- leaves a shell to start it again in.
-rule TheCommandIsTypedIntoTheShell {
-    when: StartSession(list, typed_name, command, directory)
-    requires: command != ""
-    requires: not session_exists(list, safe_name(typed_name))
+-- A remcode session counts as connected only once the app is really in it,
+-- not when it was merely tried.
+rule GettingIntoASessionRecordsWhen {
+    when: attachment: Attachment.status transitions_to attached
 
-    ensures: tmux_types_into(list.connection, safe_name(typed_name), command)
+    ensures: remcode_session_for(attachment).last_connected = now
 }
 
--- A name already in use attaches to that session, and starts nothing.
-rule AnExistingNameAttachesInstead {
-    when: StartSession(list, typed_name, command, directory)
-    requires: session_exists(list, safe_name(typed_name))
+-- If its tmux session is not on the host, it is set up first: a new
+-- tmux session in the remcode session's folder, with its command run in it.
+-- The command is typed into the shell rather than given to tmux to run, so
+-- it runs with the owner's login PATH (where `claude` and `opencode` live),
+-- and quitting it leaves a shell to start it again in.
+rule AMissingTmuxSessionIsSetUpFirst {
+    when: OpenRemcodeSession(phone, session)
+    requires: not tmux_session_exists(session.host, session.name)
+    requires: folder_exists_on(session.host, session.folder)
 
-    ensures: Attach(list.connection, safe_name(typed_name))
-    ensures: not tmux_types_into(list.connection, safe_name(typed_name), command)
+    ensures:
+        tmux_creates_detached_in(connection_to(session.host), session.name, session.folder)
+        tmux_types_into(connection_to(session.host), session.name, session.command)
 }
 
--- A directory starting `~` is the owner's home on the host, not the phone's.
-rule ADirectoryStartingWithATildeIsTheHostsHome {
-    when: StartSession(list, typed_name, command, directory)
-    requires: starts_with_tilde(directory)
+-- A host without tmux stops the opening and says so by name. The app
+-- does not try to install it.
+rule NoTmuxOnTheHostStopsTheOpening {
+    when: OpenRemcodeSession(phone, session)
+    requires: tmux_is_not_found(session.host)
 
-    ensures: the_directory_is_expanded_on_the_host(directory)
+    ensures: the_owner_is_told("tmux isn't installed on " + session.host.display_name)
+    ensures: nothing_on_the_host_is_changed(session.host)
+}
+
+-- A command the host does not have, `claude` or `opencode` not being
+-- installed, is the shell's to report: it was typed into the session's
+-- shell, so "command not found" shows in the terminal and the owner can
+-- fix it from there.
+rule AMissingCommandIsTheShellsToReport {
+    when: OpenRemcodeSession(phone, session)
+    requires: not command_exists_on(session.host, session.command)
+
+    ensures: the_shells_own_message_shows_in_the_terminal(session)
+}
+
+-- A folder that is not on the host stops the set-up before anything is
+-- created: the owner is told which folder was not found on which host
+-- and taken to edit the remcode session. No folder is created, and no tmux
+-- session is started somewhere else instead.
+rule AMissingFolderStopsTheSetUp {
+    when: OpenRemcodeSession(phone, session)
+    requires: not tmux_session_exists(session.host, session.name)
+    requires: not folder_exists_on(session.host, session.folder)
+
+    ensures: the_owner_is_told_the_folder_was_not_found(session.folder, session.host)
+    ensures: the_owner_is_taken_to_edit(session)
+    ensures: not tmux_creates_detached_in(connection_to(session.host), session.name, session.folder)
+}
+
+-- If it is there, the app attaches and runs nothing: whatever is going on
+-- in it carries on.
+rule AnExistingTmuxSessionIsJoinedAsItIs {
+    when: OpenRemcodeSession(phone, session)
+    requires: tmux_session_exists(session.host, session.name)
+
+    ensures: not tmux_types_into(connection_to(session.host), session.name, session.command)
+}
+
+-- The host is the master, not the phone. Editing or deleting a remcode
+-- session changes only the phone's entry; its tmux session on the host
+-- is never renamed, changed or ended by it.
+rule EditingASessionChangesOnlyThePhonesEntry {
+    when: EditRemcodeSession(phone, session, name, command, folder)
+    requires: name != "" and command != "" and folder != ""
+
+    ensures:
+        session.name = name
+        session.command = command
+        session.folder = folder
+        nothing_on_the_host_is_changed(session.host)
+}
+
+-- A changed command or folder is used the next time the tmux session has to
+-- be set up. A tmux session already running carries on as it is.
+rule AChangedCommandWaitsForTheNextSetUp {
+    when: EditRemcodeSession(phone, session, name, command, folder)
+    requires: tmux_session_exists(session.host, session.name)
+
+    ensures: not tmux_types_into(connection_to(session.host), session.name, command)
+}
+
+-- Deleting a remcode session asks whether to keep its tmux session running
+-- on the host, the default, or end it there too.
+rule DeletingASessionKeepsItsTmuxSessionByDefault {
+    when: DeleteRemcodeSession(phone, session, end_it_too)
+    requires: not end_it_too
+
+    ensures:
+        not exists session
+        nothing_on_the_host_is_changed(session.host)
+}
+
+rule DeletingASessionCanEndItsTmuxSessionToo {
+    when: DeleteRemcodeSession(phone, session, end_it_too)
+    requires: end_it_too
+
+    ensures: OwnerAsksToEnd(phone, session)
+    ensures: not exists session
+}
+
+-- The list offers ending a session without deleting it. The remcode session
+-- stays on the phone, and opening it again sets up a fresh tmux session.
+rule EndingFromTheListKeepsThePhonesEntry {
+    when: EndFromList(phone, session)
+
+    ensures: OwnerAsksToEnd(phone, session)
+}
+
+-- Deleting a host deletes its remcode sessions with it, asking once
+-- whether to keep their tmux sessions running, the default, or end them all.
+rule DeletingAHostDeletesItsSessions {
+    when: DeleteHost(phone, host, end_them_too)
+
+    ensures:
+        for session in remcode_sessions_on_host(phone, host):
+            DeleteRemcodeSession(phone, session, end_them_too)
+        hosts/RemoveHost(phone, host)
+}
+
+-- The floating button, wherever the owner is, shows every remcode session
+-- with "add new session" after them. Each shows its name, its host, its
+-- command and when it was last connected, or that it never has been. It
+-- does not show whether its tmux session is running: knowing that means
+-- connecting to the host, and opening a session copes with a missing one.
+rule TheButtonShowsEverySessionAndAddNew {
+    when: FloatingButtonTapped(phone)
+
+    ensures: the_owner_is_shown(remcode_sessions_on(phone), add_new_session())
+}
+
+-- Choosing another session leaves the one the owner was in running on its
+-- host, and opens the one chosen.
+rule ChoosingAnotherSessionSwitchesToIt {
+    when: OwnerChoosesSession(phone, current, chosen)
+    requires: chosen != current
+
+    ensures: Detach(phone, attachment_for(current))
+    ensures: OpenRemcodeSession(phone, chosen)
+}
+
+-- A folder starting `~` is the owner's home on the host, not the phone's.
+rule AFolderStartingWithATildeIsTheHostsHome {
+    when: OpenRemcodeSession(phone, session)
+    requires: starts_with_tilde(session.folder)
+
+    ensures: the_folder_is_expanded_on_the_host(session.folder)
 }
 
 ------------------------------------------------------------
@@ -287,23 +524,37 @@ rule ASessionEndingOnTheHostIsSaid {
 surface TheSessionsList {
     facing owner: hosts/Owner
 
-    context list: SessionList
+    context list: TmuxSessionsOnHost
 
     exposes:
         list.sessions
         list.problem
 
     provides:
-        Refresh(owner, list)
-        StartSession(list, typed_name, command, directory)
+        RefreshRunning(owner, list)
+        RunningSessionPicked(owner, list, running)
+        HostPickedForNewSession(owner, list.connection.host)
+        AppOpened(owner)
+        AddRemcodeSession(owner, host, name, command, folder)
+        OpenRemcodeSession(owner, session)
+        FloatingButtonTapped(owner)
+        EditRemcodeSession(owner, session, name, command, folder)
+        DeleteRemcodeSession(owner, session, end_it_too)
+        EndFromList(owner, session)
+        OwnerAsksToEnd(owner, session)
+        OwnerConfirmsEnding(owner, session)
+        DeleteHost(owner, host, end_them_too)
+        AddSessionStarted(owner)
+        NewHostChosen(owner, label, hostname, username, port)
+        OwnerChoosesSession(owner, current, chosen)
         Attach(list.connection, name)
         ReadSessions(list)
-        ReturnFromSession(list)
         RunTmux(list.connection, arguments)
 
-    @guarantee NoWayToKillASession
-        -- The list offers attach and start. It offers no kill, and nothing
-        -- else in the app does either.
+    @guarantee EndingIsOfferedInThreePlacesOnly
+        -- Ending a tmux session is offered when deleting a remcode session,
+        -- when deleting a host, and as "end session" in the list. Nowhere
+        -- else in the app can end one.
 }
 
 surface TheTmuxClient {

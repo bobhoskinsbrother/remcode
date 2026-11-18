@@ -1,6 +1,6 @@
 -- allium: 3
 --
--- remcode: the machines the phone knows, and how it decides to trust them.
+-- remcode: the hosts the phone knows, and how it decides to trust them.
 --
 -- Scope: the saved list of hosts, what each one holds, and trust on first
 -- use for host keys.
@@ -31,9 +31,10 @@ config {
 entity Phone {
     hosts: List<Host>
     font_size: Decimal
+    last_host: Host?             -- the host of the session the owner was last in
 }
 
--- A machine the owner can reach over Tailscale. Everything here is safe to
+-- A host the owner can reach over Tailscale. Everything here is safe to
 -- keep on the phone: a name, a user and a port, and nothing secret.
 entity Host {
     label: String                -- what the list shows; may be empty
@@ -81,7 +82,8 @@ rule AddingAHostKeepsIt {
         port: port))
 }
 
--- A port left blank is the SSH default.
+-- A new host's port starts filled in as the SSH default, and the owner
+-- can tap it to change it. Left blank, it is the default.
 rule ABlankPortIsTheDefault {
     when: AddHost(phone, label, hostname, username, port)
     requires: port = null
@@ -114,7 +116,7 @@ rule NamesAreTrimmed {
 
 -- Editing a host keeps its trusted key only while the name and port it was
 -- trusted for are unchanged: a different name or port is a different
--- machine as far as trust goes.
+-- host as far as trust goes.
 rule EditingAHostToANewAddressForgetsItsKey {
     when: EditHost(phone, host, label, hostname, username, port)
     requires: hostname != host.hostname or port != host.port
@@ -136,7 +138,7 @@ rule EditingAHostAtTheSameAddressKeepsItsKey {
         host.username = username
 }
 
--- Removing a host from the phone touches nothing on the machine: its tmux
+-- Removing a host from the phone touches nothing on the host: its tmux
 -- sessions go on running.
 rule RemovingAHostForgetsItAndItsKey {
     when: RemoveHost(phone, host)
@@ -168,36 +170,55 @@ rule AKnownKeyIsAcceptedSilently {
     ensures: not the_owner_is_asked()
 }
 
--- The first key a host shows is put to the owner with its fingerprint, so
--- it can be compared with `ssh-keygen -lf` on the machine.
-rule AFirstKeyIsPutToTheOwner {
+-- The first key a host shows is trusted without asking. Nobody compares a
+-- fingerprint by eye, and Tailscale already decides who can reach the
+-- name; what matters is noticing if the host behind the name changes.
+rule AFirstKeyIsTrustedSilently {
     when: HostPresentsKey(host, key_type, fingerprint)
     requires: trusted_keys_for(host).count = 0
 
-    ensures: the_owner_is_asked_to_trust(host, key_type, fingerprint)
+    ensures:
+        TrustedKey.created(host: host, key_type: key_type, fingerprint: fingerprint)
+        the_key_is_accepted()
+    ensures: not the_owner_is_asked()
 }
 
--- A key that differs from the trusted one is a warning, not a question
--- like the first: the owner sees both fingerprints and the warning that
--- the connection may be intercepted.
-rule AChangedKeyIsAWarning {
+-- A key that differs from the trusted one stops the connection before any
+-- password is sent, with a warning in plain words: this is not the host
+-- that answered to this name before, which happens when it was reinstalled
+-- and also when another host has taken its name on the tailnet. The
+-- fingerprints are not the message.
+rule AChangedKeyStopsAndWarns {
     when: HostPresentsKey(host, key_type, fingerprint)
     requires: trusted_keys_for(host).count = 1
     requires: not trusted_key_matches(host, key_type, fingerprint)
 
-    ensures: the_owner_is_warned_the_key_changed(host, key_type, fingerprint)
+    ensures: the_owner_is_warned_this_is_not_the_same_host(host)
+    ensures: no_password_is_sent_to(host)
 }
 
-rule TrustingAKeyKeepsIt {
+-- The warning offers two things: cancel, or "I reinstalled it, trust the
+-- new one". Trusting the new one asks the owner to confirm, and on that
+-- one tap the new key replaces the old, the change is written to the
+-- phone's log with when it happened, and the connection carries on.
+rule TrustingTheNewKeyAsksToConfirm {
     when: OwnerTrustsKey(phone, host, key_type, fingerprint)
 
+    ensures: the_owner_is_asked_to_confirm_trusting_the_new_key(host)
+}
+
+rule ConfirmingTheNewKeyReplacesTheOldAndLogsIt {
+    when: OwnerConfirmsNewKey(phone, host, key_type, fingerprint)
+
     ensures:
+        the_change_is_logged(host, trusted_keys_for(host), key_type, fingerprint, now)
         the_trusted_key_is_forgotten(host)
         TrustedKey.created(host: host, key_type: key_type, fingerprint: fingerprint)
         the_key_is_accepted()
 }
 
--- Rejecting a key ends the connection before any password is sent.
+-- Cancelling ends the connection before any password is sent, and the old
+-- key stays trusted.
 rule RejectingAKeyEndsTheConnection {
     when: OwnerRejectsKey(phone, host, key_type, fingerprint)
 
@@ -219,9 +240,11 @@ surface TheHostList {
         EditHost(owner, host, label, hostname, username, port)
         RemoveHost(owner, host)
 
-    @guarantee NothingSecretIsStored
-        -- The phone's storage holds labels, host names, user names, ports,
-        -- trusted fingerprints and the font size. Never a password.
+    @guarantee APasswordIsStoredOnlyBehindTheFingerprint
+        -- The phone's ordinary storage holds labels, host names, user names,
+        -- ports, trusted host-key fingerprints and the font size. A host's
+        -- password is kept too, but only locked so that nothing but the
+        -- owner's fingerprint releases it.
 }
 
 surface TheKeyQuestion {
@@ -229,6 +252,7 @@ surface TheKeyQuestion {
 
     provides:
         OwnerTrustsKey(owner, host, key_type, fingerprint)
+        OwnerConfirmsNewKey(owner, host, key_type, fingerprint)
         OwnerRejectsKey(owner, host, key_type, fingerprint)
 }
 
