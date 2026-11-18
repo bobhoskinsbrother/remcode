@@ -9,8 +9,10 @@ adapted to Dart. Where a rule here and the harness disagree, this file wins.
 
 ## How work is done here, in this order
 
-1. **The spec.** Behaviour is written into `spec/*.allium` first and checked
-   with `scripts/check-spec.sh` (`allium check` and `allium analyse`).
+1. **The spec, elicited.** Behaviour is drawn out of the owner with the Allium
+   plugin's `/allium:elicit`, one question at a time, into `spec/*.allium`,
+   and checked with `scripts/check-spec.sh` (`allium check` and `allium
+   analyse`). A change to an existing spec goes through `/allium:tend`.
 2. **The obligations.** `allium plan spec/` derives the test obligations;
    `docs/obligations.md` lists each one beside the test that discharges it,
    or the literal `(none)` with a one-line reason.
