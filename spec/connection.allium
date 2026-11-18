@@ -1,0 +1,241 @@
+-- allium: 3
+--
+-- remcode: one SSH connection from the phone to a host, the password that
+-- opens it, and what happens when the phone loses it.
+--
+-- Scope: connecting, authenticating with a typed password, keeping the link
+-- alive, the link dropping, and reconnecting.
+--
+-- Excludes:
+--   - What runs over the link. tmux is sessions.allium's; the terminal is
+--     terminal.allium's.
+--   - Key-based authentication and two-factor prompts beyond the password.
+--
+-- Dependencies: Host, TrustedKey, Phone and HostPresentsKey in hosts.allium.
+
+use "./hosts.allium" as hosts
+
+------------------------------------------------------------
+-- Config
+------------------------------------------------------------
+
+config {
+    connect_timeout: Duration = 15.seconds
+    handshake_timeout: Duration = 20.seconds
+    keep_alive_interval: Duration = 15.seconds
+}
+
+------------------------------------------------------------
+-- Enumerations
+------------------------------------------------------------
+
+-- Why a connection could not be made, each with its own message to the
+-- owner.
+enum ConnectFailure {
+    unreachable          -- no route, no answer, or the name did not resolve
+    | key_rejected       -- the owner refused the host's key
+    | wrong_password     -- the host refused the password
+    | timed_out          -- the handshake took longer than the timeout
+}
+
+------------------------------------------------------------
+-- Entities
+------------------------------------------------------------
+
+-- One link to one host. The password is held in memory for exactly as long
+-- as this entity lives, so a dropped link can be remade without retyping it.
+entity Connection {
+    host: hosts/Host
+    password: String
+    status: connecting | open | dropped | closed | failed
+    failure: ConnectFailure when status = failed
+
+    transitions status {
+        connecting -> open
+        connecting -> failed
+        open -> dropped
+        open -> closed
+        dropped -> connecting
+        dropped -> closed
+        terminal: closed, failed
+    }
+}
+
+-- The password is never written anywhere: not to storage, not to the log,
+-- not to the terminal.
+invariant APasswordLivesOnlyInItsConnection {
+    for connection in Connection:
+        not password_is_persisted(connection.password)
+}
+
+-- A closed or failed connection keeps no password.
+invariant AnEndedConnectionForgetsItsPassword {
+    for connection in Connection:
+        connection.status in {closed, failed} implies connection.password = ""
+}
+
+------------------------------------------------------------
+-- Connecting
+------------------------------------------------------------
+
+-- Tapping a host asks for its password every time: none is remembered from
+-- one connection to the next.
+rule TappingAHostAsksForItsPassword {
+    when: OwnerChoosesHost(phone, host)
+
+    ensures: the_owner_is_asked_for_the_password(host)
+}
+
+rule CancellingThePasswordConnectsNothing {
+    when: OwnerCancelsPassword(host)
+
+    ensures: nothing_is_sent_to(host)
+}
+
+rule GivingThePasswordConnects {
+    when: OwnerGivesPassword(host, password)
+
+    ensures: Connection.created(host: host, password: password, status: connecting)
+}
+
+-- The host's key is settled before the password goes anywhere.
+rule TheKeyIsCheckedBeforeThePasswordIsSent {
+    when: connection: Connection.created
+    requires: connection.status = connecting
+
+    ensures: hosts.HostPresentsKey(connection.host,
+        presented_key_type(connection.host), presented_fingerprint(connection.host))
+}
+
+-- A host may ask for the password as `password` or as `keyboard-interactive`.
+-- Both are answered with the one typed.
+rule ThePasswordAnswersEitherWayOfAsking {
+    when: HostAsksForPassword(connection, prompts)
+    requires: connection.status = connecting
+
+    ensures: every_prompt_is_answered_with(prompts, connection.password)
+}
+
+rule AnAcceptedPasswordOpensTheConnection {
+    when: HostAcceptsPassword(connection)
+    requires: connection.status = connecting
+
+    ensures: connection.status = open
+}
+
+rule AConnectionThatCannotBeMadeFails {
+    when: ConnectAttemptFails(connection, reason)
+    requires: connection.status = connecting
+
+    ensures:
+        connection.status = failed
+        connection.failure = reason
+        connection.password = ""
+        the_owner_is_told(reason, connection.host)
+}
+
+-- An unreachable host is usually a phone whose Tailscale is off, so that is
+-- the hint the owner gets.
+rule AnUnreachableHostSuggestsTailscale {
+    when: connection: Connection.status transitions_to failed
+    requires: connection.failure = unreachable
+
+    ensures: the_owner_is_reminded_to_check_tailscale()
+}
+
+-- A wrong password is asked for again, and the host's key is not asked
+-- about a second time.
+rule AWrongPasswordIsAskedForAgain {
+    when: connection: Connection.status transitions_to failed
+    requires: connection.failure = wrong_password
+
+    ensures: the_owner_is_asked_for_the_password(connection.host)
+}
+
+------------------------------------------------------------
+-- Losing and remaking the link
+------------------------------------------------------------
+
+-- The link is kept alive while open, so a quiet LLM session is not cut by a
+-- NAT or by Tailscale's idle timers.
+rule AnOpenLinkIsKeptAlive {
+    when: connection: Connection.status transitions_to open
+
+    ensures: keep_alives_are_sent_every(connection, config.keep_alive_interval)
+}
+
+-- The phone sleeping, changing network or losing Tailscale drops the link.
+-- Nothing on the host is ended by it.
+rule ALostLinkIsDropped {
+    when: LinkLost(connection)
+    requires: connection.status = open
+
+    ensures: connection.status = dropped
+    ensures: nothing_on_the_host_is_ended(connection.host)
+}
+
+-- A dropped link is remade with the password still held, without asking.
+rule ADroppedLinkIsRemadeWithoutAsking {
+    when: Reconnect(connection)
+    requires: connection.status = dropped
+
+    ensures: connection.status = connecting
+    ensures: not the_owner_is_asked_for_the_password(connection.host)
+}
+
+-- Coming back to the app with a dropped link remakes it at once.
+rule ReturningToTheAppRemakesADroppedLink {
+    when: AppResumes(phone)
+    requires: dropped_connection(phone) != null
+
+    ensures: Reconnect(dropped_connection(phone))
+}
+
+-- Leaving the host's sessions list closes the connection. That ends the
+-- link, not the sessions.
+rule LeavingTheHostClosesTheConnection {
+    when: OwnerLeavesHost(connection)
+    requires: connection.status in {open, dropped}
+
+    ensures:
+        connection.status = closed
+        connection.password = ""
+        nothing_on_the_host_is_ended(connection.host)
+}
+
+surface TheConnection {
+    facing owner: hosts/Owner
+
+    context connection: Connection
+
+    exposes:
+        connection.status
+        ConnectFailure
+
+    provides:
+        OwnerChoosesHost(owner, connection.host)
+        OwnerGivesPassword(connection.host, connection.password)
+        OwnerCancelsPassword(connection.host)
+        Reconnect(connection)
+        OwnerLeavesHost(connection)
+        AppResumes(owner)
+
+    @guarantee ThePasswordFieldIsHidden
+        -- The password is typed into a hidden field with suggestions and
+        -- autocorrect off, so the keyboard learns nothing from it.
+}
+
+surface TheHost {
+    facing host: hosts/Host
+
+    context connection: Connection
+
+    exposes:
+        host.hostname
+
+    provides:
+        HostAsksForPassword(connection, prompts)
+        HostAcceptsPassword(connection)
+        ConnectAttemptFails(connection, reason)
+        LinkLost(connection)
+}

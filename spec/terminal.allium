@@ -1,0 +1,393 @@
+-- allium: 3
+--
+-- remcode: the terminal on the phone, the keys a phone keyboard lacks, and
+-- how it fits the screen whichever way the phone is held.
+--
+-- Scope: drawing what tmux sends, typing, the extra keys bar, sticky Ctrl
+-- and Alt, composing a long message, scrolling back through tmux's history,
+-- turning the phone, and the font size.
+--
+-- Excludes:
+--   - Selecting and copying text out of the terminal. The terminal widget's
+--     own long-press selection is what there is.
+--   - Hardware keyboards beyond what the terminal widget does with them.
+--
+-- Dependencies: Attachment in sessions.allium; Phone in hosts.allium.
+
+use "./hosts.allium" as hosts
+use "./sessions.allium" as tmux
+
+------------------------------------------------------------
+-- Config
+------------------------------------------------------------
+
+config {
+    smallest_font: Decimal = 8
+    largest_font: Decimal = 24
+    default_font: Decimal = 13
+    font_step: Decimal = 1
+    -- How far a finger moves before a touch is a scroll rather than a tap.
+    scroll_threshold_in_pixels: Integer = 12
+    -- How long the target waits after pasting before Enter, so a CLI that
+    -- reads a bracketed paste as one chunk has taken it before the Enter.
+    pause_before_enter: Duration = 150.milliseconds
+}
+
+------------------------------------------------------------
+-- Enumerations
+------------------------------------------------------------
+
+enum Orientation {
+    portrait
+    | landscape
+}
+
+-- Each key on the extra keys bar, and what it sends.
+enum ExtraKey {
+    escape               -- ESC: interrupts Claude Code and opencode
+    | tab
+    | shift_tab          -- cycles Claude Code's modes
+    | ctrl               -- sticky: applies to the next key
+    | alt                -- sticky: applies to the next key
+    | arrow_up
+    | arrow_down
+    | arrow_left
+    | arrow_right
+    | enter
+    | interrupt          -- ^C
+    | slash
+    | pipe
+    | tilde
+}
+
+------------------------------------------------------------
+-- Entities
+------------------------------------------------------------
+
+entity Terminal {
+    attachment: tmux/Attachment
+    columns: Integer
+    rows: Integer
+    orientation: Orientation
+    font_size: Decimal
+    ctrl_held: Boolean
+    alt_held: Boolean
+    scrolled_back: Boolean       -- tmux's copy mode is showing history
+    draft: String                -- what the compose sheet holds, kept between openings
+}
+
+invariant TheFontStaysInRange {
+    for terminal in Terminal:
+        terminal.font_size >= config.smallest_font
+            and terminal.font_size <= config.largest_font
+}
+
+------------------------------------------------------------
+-- Output
+------------------------------------------------------------
+
+-- What tmux sends is decoded as UTF-8 across chunk boundaries: a character
+-- split between two packets is drawn once, whole.
+rule OutputIsDecodedAcrossChunks {
+    when: PtyOutput(terminal, bytes)
+
+    ensures: the_terminal_draws(terminal, utf8_decoded_continuing(terminal, bytes))
+}
+
+------------------------------------------------------------
+-- Typing and the extra keys
+------------------------------------------------------------
+
+-- What the soft keyboard types goes to tmux as UTF-8, with suggestions and
+-- autocorrect off so the keyboard does not rewrite commands.
+rule TypingGoesToTmux {
+    when: Typed(terminal, text)
+    requires: not terminal.ctrl_held and not terminal.alt_held
+    requires: not terminal.scrolled_back
+
+    ensures: tmux_receives(terminal, text)
+}
+
+-- Sticky Ctrl turns the next character typed into its control character
+-- (`c` is ^C, `[` is ESC, `?` is DEL, space is NUL), then lets go. Sticky
+-- Alt sends ESC before the next character, then lets go. Both together do
+-- both.
+rule AHeldModifierAppliesToTheNextKeyOnly {
+    when: Typed(terminal, text)
+    requires: terminal.ctrl_held or terminal.alt_held
+
+    ensures:
+        tmux_receives(terminal, with_modifiers(text, terminal.ctrl_held, terminal.alt_held))
+        terminal.ctrl_held = false
+        terminal.alt_held = false
+}
+
+-- A modifier on a key with no control character, a multi-character paste
+-- or a letter outside ASCII, sends the text as it is and still lets go.
+rule AModifierWithNoMeaningSendsTheTextAsItIs {
+    when: Typed(terminal, text)
+    requires: terminal.ctrl_held
+    requires: not has_a_control_character(text)
+
+    ensures: tmux_receives(terminal, text)
+}
+
+rule TappingCtrlHoldsOrReleasesIt {
+    when: ExtraKeyTapped(terminal, key)
+    requires: key = ctrl
+
+    ensures: terminal.ctrl_held = not terminal.ctrl_held
+}
+
+rule TappingAltHoldsOrReleasesIt {
+    when: ExtraKeyTapped(terminal, key)
+    requires: key = alt
+
+    ensures: terminal.alt_held = not terminal.alt_held
+}
+
+-- Every other extra key sends its own sequence, the arrows as the cursor
+-- key mode tmux has asked for (CSI or SS3), with any held modifier, then
+-- lets go of the modifiers.
+rule AnExtraKeySendsItsSequence {
+    when: ExtraKeyTapped(terminal, key)
+    requires: key != ctrl and key != alt
+
+    ensures:
+        tmux_receives(terminal, sequence_for(key, terminal.ctrl_held, terminal.alt_held))
+        terminal.ctrl_held = false
+        terminal.alt_held = false
+}
+
+-- Pasting from the phone's clipboard sends it as a bracketed paste when
+-- the program in the pane asked for one.
+rule PastingSendsTheClipboard {
+    when: PasteClipboard(terminal, text)
+
+    ensures: tmux_receives(terminal, bracketed_when_asked(terminal, text))
+}
+
+------------------------------------------------------------
+-- Composing
+------------------------------------------------------------
+
+-- The compose sheet is an ordinary text field: the keyboard's suggestions,
+-- autocorrect and voice typing all work there, which is how a long message
+-- to an LLM is written on a phone. Send pastes it and presses Enter after a
+-- pause; Insert pastes it and leaves it for editing.
+rule SendingAComposedMessagePastesThenPressesEnter {
+    when: ComposeSend(terminal, text)
+    requires: text != ""
+
+    ensures:
+        tmux_receives(terminal, bracketed_when_asked(terminal, text))
+        tmux_receives_after(terminal, enter, config.pause_before_enter)
+        terminal.draft = ""
+}
+
+rule InsertingAComposedMessagePastesWithoutEnter {
+    when: ComposeInsert(terminal, text)
+    requires: text != ""
+
+    ensures:
+        tmux_receives(terminal, bracketed_when_asked(terminal, text))
+        terminal.draft = ""
+}
+
+rule ClosingTheSheetKeepsTheDraft {
+    when: ComposeDismissed(terminal, text)
+
+    ensures: terminal.draft = text
+}
+
+rule AnEmptyMessageSendsNothing {
+    when: ComposeSend(terminal, text) or ComposeInsert(terminal, text)
+    requires: text = ""
+
+    ensures: nothing_is_sent(terminal)
+}
+
+------------------------------------------------------------
+-- Scrolling back
+------------------------------------------------------------
+
+-- tmux draws on the alternate screen, so the terminal widget has no
+-- history of its own to scroll. A vertical swipe scrolls tmux's history
+-- instead: dragging down goes back, one line for each line height moved,
+-- through copy mode entered with -e, so scrolling back to the bottom leaves
+-- it. A swipe never becomes arrow keys, which would move through the LLM
+-- CLI's own prompt history.
+rule SwipingDownScrollsBack {
+    when: Swiped(terminal, lines)
+    requires: lines > 0
+
+    ensures:
+        tmux_scrolls_up_in_copy_mode(terminal, lines)
+        terminal.scrolled_back = true
+}
+
+rule SwipingUpScrollsForward {
+    when: Swiped(terminal, lines)
+    requires: lines < 0
+    requires: terminal.scrolled_back
+
+    ensures: tmux_scrolls_down_in_copy_mode(terminal, 0 - lines)
+}
+
+rule SwipingUpAtTheBottomDoesNothing {
+    when: Swiped(terminal, lines)
+    requires: lines < 0
+    requires: not terminal.scrolled_back
+
+    ensures: nothing_is_sent(terminal)
+}
+
+-- A touch moving less than the threshold is a tap, and taps bring up the
+-- keyboard.
+rule ASmallMovementIsATap {
+    when: TouchMoved(terminal, distance_in_pixels)
+    requires: distance_in_pixels < config.scroll_threshold_in_pixels
+
+    ensures: no_scroll_is_sent(terminal)
+}
+
+-- Typing while scrolled back leaves copy mode first, so the keys reach the
+-- program rather than being read as copy-mode commands.
+rule TypingWhileScrolledBackReturnsToTheBottom {
+    when: Typed(terminal, text)
+    requires: terminal.scrolled_back
+
+    ensures:
+        tmux_leaves_copy_mode(terminal)
+        terminal.scrolled_back = false
+        tmux_receives_after_leaving_copy_mode(terminal, text)
+}
+
+rule TappingBackToBottomLeavesCopyMode {
+    when: ReturnToBottom(terminal)
+    requires: terminal.scrolled_back
+
+    ensures:
+        tmux_leaves_copy_mode(terminal)
+        terminal.scrolled_back = false
+}
+
+------------------------------------------------------------
+-- Size, orientation and font
+------------------------------------------------------------
+
+-- Whenever the cells that fit change -- the phone turns, the keyboard rises
+-- or falls, the font changes -- the pty is told, and tmux redraws to fit.
+rule ANewSizeIsSentToThePty {
+    when: TerminalLaidOut(terminal, columns, rows)
+    requires: columns != terminal.columns or rows != terminal.rows
+
+    ensures:
+        terminal.columns = columns
+        terminal.rows = rows
+        the_pty_is_resized(terminal.attachment, columns, rows)
+}
+
+-- Turning the phone is a resize and nothing more: the activity is not
+-- recreated, and the connection and the attachment carry on.
+rule TurningThePhoneKeepsTheAttachment {
+    when: PhoneTurned(terminal, orientation)
+
+    ensures:
+        terminal.orientation = orientation
+        the_attachment_is_unchanged(terminal.attachment)
+}
+
+-- Held upright the extra keys are two rows of seven, each key a full share
+-- of the width. Held sideways, where height is short, they are one compact
+-- row that scrolls sideways, and the title bar is shorter.
+rule PortraitShowsTwoRowsOfKeys {
+    when: PhoneTurned(terminal, orientation)
+    requires: orientation = portrait
+
+    ensures: the_extra_keys_are_two_full_rows()
+}
+
+rule LandscapeShowsOneCompactRow {
+    when: PhoneTurned(terminal, orientation)
+    requires: orientation = landscape
+
+    ensures: the_extra_keys_are_one_scrolling_row()
+    ensures: the_title_bar_is_compact()
+}
+
+-- The terminal and the keys keep clear of the notch, the camera cut-out
+-- and the gesture bar in either orientation.
+invariant NothingIsDrawnUnderTheSystemsInsets {
+    for terminal in Terminal:
+        lies_within_the_safe_area(terminal)
+}
+
+rule TheFontGrowsAndShrinksInSteps {
+    when: ChangeFont(phone, terminal, step)
+
+    ensures:
+        terminal.font_size = clamped(terminal.font_size + step * config.font_step,
+            config.smallest_font, config.largest_font)
+        phone.font_size = terminal.font_size
+}
+
+rule ANewTerminalUsesTheSavedFont {
+    when: terminal: Terminal.created
+
+    ensures: terminal.font_size = saved_font_size_or(config.default_font)
+}
+
+-- The screen stays on while a terminal is showing, since watching an LLM
+-- work is reading without touching.
+rule TheScreenStaysOnWhileATerminalShows {
+    when: terminal: Terminal.created
+
+    ensures: the_screen_is_kept_on_while_showing(terminal)
+}
+
+surface TheTerminal {
+    facing owner: hosts/Owner
+
+    context terminal: Terminal
+
+    exposes:
+        terminal.ctrl_held
+        terminal.alt_held
+        terminal.scrolled_back
+        terminal.font_size
+        terminal.orientation
+        ExtraKey
+        Orientation
+
+    provides:
+        Typed(terminal, text)
+        ExtraKeyTapped(terminal, key)
+        PasteClipboard(terminal, text)
+        ComposeSend(terminal, text)
+        ComposeInsert(terminal, text)
+        ComposeDismissed(terminal, text)
+        Swiped(terminal, lines)
+        TouchMoved(terminal, distance_in_pixels)
+        ReturnToBottom(terminal)
+        ChangeFont(owner, terminal, step)
+        PhoneTurned(terminal, orientation)
+
+    @guarantee TheKeyboardCanBeHiddenAndBrought
+        -- A button hides the soft keyboard to read, and brings it back.
+}
+
+surface ThePty {
+    facing attachment: tmux/Attachment
+
+    context terminal: Terminal
+
+    exposes:
+        attachment.session_name
+
+    provides:
+        PtyOutput(terminal, bytes)
+        TerminalLaidOut(terminal, columns, rows)
+}
+
+open question "The end-to-end suite needs an SSH server that takes a password and runs the owner's real tmux. Docker is not installed and dartssh2 has no server side. Which: a containerised sshd with a test user (install podman), a user-level sshd authenticating the owner's own account with the password given at run time, or a small test SSH server in Dart over a real pty?"

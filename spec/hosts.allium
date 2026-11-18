@@ -1,0 +1,237 @@
+-- allium: 3
+--
+-- remcode: the machines the phone knows, and how it decides to trust them.
+--
+-- Scope: the saved list of hosts, what each one holds, and trust on first
+-- use for host keys.
+--
+-- Excludes:
+--   - Passwords. They are typed for each connection and never stored; see
+--     connection.allium.
+--   - Private keys and agent forwarding. Not wanted: Tailscale already
+--     limits who can reach the port, and the owner types the password.
+--   - Tailscale itself. The phone's Tailscale app resolves the name and
+--     carries the packets; remcode only opens a TCP socket to a host name.
+
+------------------------------------------------------------
+-- Config
+------------------------------------------------------------
+
+config {
+    default_port: Integer = 22
+    lowest_port: Integer = 1
+    highest_port: Integer = 65535
+}
+
+------------------------------------------------------------
+-- Entities
+------------------------------------------------------------
+
+-- The app as installed on one phone, and what it keeps across restarts.
+entity Phone {
+    hosts: List<Host>
+    font_size: Decimal
+}
+
+-- A machine the owner can reach over Tailscale. Everything here is safe to
+-- keep on the phone: a name, a user and a port, and nothing secret.
+entity Host {
+    label: String                -- what the list shows; may be empty
+    hostname: String             -- a MagicDNS name, a tailnet FQDN or an IP
+    username: String
+    port: Integer
+
+    display_name: if label = "": hostname else: label
+    address: username + "@" + hostname
+}
+
+invariant AHostHasANameAUserAndAPort {
+    for host in Host:
+        host.hostname != "" and host.username != ""
+            and host.port >= config.lowest_port
+            and host.port <= config.highest_port
+}
+
+-- The key a host showed the first time it was trusted, kept per name and
+-- port. A host's record going away takes its trusted key with it.
+entity TrustedKey {
+    host: Host
+    key_type: String             -- ssh-ed25519, ecdsa-sha2-nistp256, ...
+    fingerprint: String          -- SHA256:<base64>, as ssh-keygen -l prints
+}
+
+invariant OneTrustedKeyPerHost {
+    for host in Host:
+        trusted_keys_for(host).count <= 1
+}
+
+------------------------------------------------------------
+-- The host list
+------------------------------------------------------------
+
+rule AddingAHostKeepsIt {
+    when: AddHost(phone, label, hostname, username, port)
+    requires: hostname != "" and username != ""
+    requires: port >= config.lowest_port and port <= config.highest_port
+
+    ensures: phone.hosts.add(Host.created(
+        label: label,
+        hostname: hostname,
+        username: username,
+        port: port))
+}
+
+-- A port left blank is the SSH default.
+rule ABlankPortIsTheDefault {
+    when: AddHost(phone, label, hostname, username, port)
+    requires: port = null
+
+    ensures: AddHost(phone, label, hostname, username, config.default_port)
+}
+
+rule AHostWithoutANameOrUserIsRefused {
+    when: AddHost(phone, label, hostname, username, port)
+    requires: hostname = "" or username = ""
+
+    ensures: the_host_list_is_unchanged(phone)
+}
+
+rule APortOutsideTheRangeIsRefused {
+    when: AddHost(phone, label, hostname, username, port)
+    requires: port < config.lowest_port or port > config.highest_port
+
+    ensures: the_host_list_is_unchanged(phone)
+}
+
+-- A name typed with spaces around it is the name without them, since a
+-- phone keyboard adds a space after a completed word.
+rule NamesAreTrimmed {
+    when: AddHost(phone, label, hostname, username, port)
+        or EditHost(phone, host, label, hostname, username, port)
+
+    ensures: the_names_kept_are_trimmed(label, hostname, username)
+}
+
+-- Editing a host keeps its trusted key only while the name and port it was
+-- trusted for are unchanged: a different name or port is a different
+-- machine as far as trust goes.
+rule EditingAHostToANewAddressForgetsItsKey {
+    when: EditHost(phone, host, label, hostname, username, port)
+    requires: hostname != host.hostname or port != host.port
+
+    ensures:
+        host.label = label
+        host.hostname = hostname
+        host.username = username
+        host.port = port
+        the_trusted_key_is_forgotten(host)
+}
+
+rule EditingAHostAtTheSameAddressKeepsItsKey {
+    when: EditHost(phone, host, label, hostname, username, port)
+    requires: hostname = host.hostname and port = host.port
+
+    ensures:
+        host.label = label
+        host.username = username
+}
+
+-- Removing a host from the phone touches nothing on the machine: its tmux
+-- sessions go on running.
+rule RemovingAHostForgetsItAndItsKey {
+    when: RemoveHost(phone, host)
+
+    ensures:
+        phone.hosts.remove(host)
+        the_trusted_key_is_forgotten(host)
+        nothing_is_sent_to(host)
+}
+
+-- The list survives the app being closed and the phone restarting, in the
+-- order the hosts were added.
+rule TheHostListSurvivesARestart {
+    when: AppStarts(phone)
+
+    ensures: phone.hosts = hosts_as_last_saved(phone)
+}
+
+------------------------------------------------------------
+-- Trust on first use
+------------------------------------------------------------
+
+-- A key that matches the trusted one is accepted without asking.
+rule AKnownKeyIsAcceptedSilently {
+    when: HostPresentsKey(host, key_type, fingerprint)
+    requires: trusted_key_matches(host, key_type, fingerprint)
+
+    ensures: the_key_is_accepted()
+    ensures: not the_owner_is_asked()
+}
+
+-- The first key a host shows is put to the owner with its fingerprint, so
+-- it can be compared with `ssh-keygen -lf` on the machine.
+rule AFirstKeyIsPutToTheOwner {
+    when: HostPresentsKey(host, key_type, fingerprint)
+    requires: trusted_keys_for(host).count = 0
+
+    ensures: the_owner_is_asked_to_trust(host, key_type, fingerprint)
+}
+
+-- A key that differs from the trusted one is a warning, not a question
+-- like the first: the owner sees both fingerprints and the warning that
+-- the connection may be intercepted.
+rule AChangedKeyIsAWarning {
+    when: HostPresentsKey(host, key_type, fingerprint)
+    requires: trusted_keys_for(host).count = 1
+    requires: not trusted_key_matches(host, key_type, fingerprint)
+
+    ensures: the_owner_is_warned_the_key_changed(host, key_type, fingerprint)
+}
+
+rule TrustingAKeyKeepsIt {
+    when: OwnerTrustsKey(phone, host, key_type, fingerprint)
+
+    ensures:
+        the_trusted_key_is_forgotten(host)
+        TrustedKey.created(host: host, key_type: key_type, fingerprint: fingerprint)
+        the_key_is_accepted()
+}
+
+-- Rejecting a key ends the connection before any password is sent.
+rule RejectingAKeyEndsTheConnection {
+    when: OwnerRejectsKey(phone, host, key_type, fingerprint)
+
+    ensures:
+        the_key_is_refused()
+        no_password_is_sent_to(host)
+        the_trusted_keys_are_unchanged(host)
+}
+
+surface TheHostList {
+    facing owner: Owner
+
+    exposes:
+        owner.hosts
+
+    provides:
+        AppStarts(owner)
+        AddHost(owner, label, hostname, username, port)
+        EditHost(owner, host, label, hostname, username, port)
+        RemoveHost(owner, host)
+
+    @guarantee NothingSecretIsStored
+        -- The phone's storage holds labels, host names, user names, ports,
+        -- trusted fingerprints and the font size. Never a password.
+}
+
+surface TheKeyQuestion {
+    facing owner: Owner
+
+    provides:
+        OwnerTrustsKey(owner, host, key_type, fingerprint)
+        OwnerRejectsKey(owner, host, key_type, fingerprint)
+}
+
+actor Owner {
+    identified_by: Phone where hosts.count >= 0
+}

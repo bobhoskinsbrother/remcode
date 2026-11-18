@@ -1,0 +1,324 @@
+-- allium: 3
+--
+-- remcode: the tmux sessions on a host, choosing one, starting one, and the
+-- promise that nothing the phone does ends one.
+--
+-- Scope: listing sessions, attaching, starting a new session with an LLM
+-- CLI in it, and detaching.
+--
+-- Excludes:
+--   - Killing a session or a window. The phone never does it; a session ends
+--     only when its last shell exits on the host.
+--   - tmux's own configuration. The owner's ~/.tmux.conf is used as it is.
+--
+-- Dependencies: Connection in connection.allium; Host in hosts.allium.
+
+use "./hosts.allium" as hosts
+use "./connection.allium" as link
+
+------------------------------------------------------------
+-- Config
+------------------------------------------------------------
+
+config {
+    -- Offered first when starting a session, in this order. The last is a
+    -- plain shell.
+    commands_offered: List<String> = ["claude", "opencode", ""]
+    -- What a session started with no command and no name is called.
+    name_for_a_shell: String = "shell"
+}
+
+------------------------------------------------------------
+-- Entities
+------------------------------------------------------------
+
+-- A tmux session as the host reports it.
+entity TmuxSession {
+    host: hosts/Host
+    name: String
+    window_count: Integer
+    attached_clients: Integer    -- the laptop's client counts as well as ours
+    last_activity: Timestamp?
+}
+
+-- tmux forbids `.` and `:` in a session name, and a name is also typed into
+-- a shell, so only letters, digits, `-` and `_` are kept: anything else
+-- becomes `-`.
+value SessionName {
+    text: String
+}
+
+invariant ASessionNameHoldsOnlySafeCharacters {
+    for name in SessionName:
+        only_letters_digits_dash_underscore(name.text)
+}
+
+-- What the sessions list shows for one host.
+entity SessionList {
+    connection: link/Connection
+    sessions: List<TmuxSession>
+    problem: String?             -- set when the list could not be read
+}
+
+------------------------------------------------------------
+-- The promise
+------------------------------------------------------------
+
+-- Nothing remcode sends to a host ends a session, a window or the tmux
+-- server. Detaching, leaving, losing the link, closing the app and Android
+-- ending the process all leave every session running.
+invariant ThePhoneNeverEndsASession {
+    for command in commands_sent_to_tmux():
+        not command.ends_a_session_window_or_server
+}
+
+-- Detaching closes the pty, and a tmux client whose pty closes detaches.
+-- The phone does not send `detach-client` or `exit` or anything else.
+rule DetachingLeavesTheSessionRunning {
+    when: Detach(phone, attachment)
+    requires: attachment.status in {attaching, attached}
+
+    ensures:
+        attachment.status = detached
+        attachment.session_is_still_running = true
+        only_the_pty_is_closed(attachment)
+}
+
+------------------------------------------------------------
+-- Listing
+------------------------------------------------------------
+
+-- The list is read as soon as the connection opens, and again on a pull
+-- down or on coming back from a session.
+rule AnOpenConnectionListsItsSessions {
+    when: connection: link/Connection.status transitions_to open
+
+    ensures: SessionList.created(connection: connection, sessions: sessions_on(connection.host), problem: null)
+}
+
+rule RefreshingReadsTheListAgain {
+    when: Refresh(phone, list) or ReturnFromSession(list)
+
+    ensures: list.sessions = sessions_on(list.connection.host)
+}
+
+-- Most recently active first, which on a phone is almost always the one
+-- wanted.
+invariant SessionsAreMostRecentFirst {
+    for list in SessionList:
+        is_ordered_by_last_activity_descending(list.sessions)
+}
+
+-- No tmux server running is not a problem: it is a host with no sessions.
+rule NoTmuxServerIsAnEmptyList {
+    when: ReadSessions(list)
+    requires: tmux_reports_no_server(list.connection.host)
+
+    ensures:
+        list.sessions = []
+        list.problem = null
+}
+
+-- tmux not installed, or not on the PATH an SSH command gets, is a problem
+-- the owner is told about by name.
+rule NoTmuxIsAProblem {
+    when: ReadSessions(list)
+    requires: tmux_is_not_found(list.connection.host)
+
+    ensures: list.problem = "tmux was not found on " + list.connection.host.hostname
+}
+
+-- A non-interactive SSH command gets a short PATH. Homebrew's and
+-- /usr/local's bin directories, ~/.local/bin and ~/bin are added, so a tmux
+-- installed in any of them is found, and the command runs under /bin/sh
+-- whatever the owner's login shell is.
+rule TmuxIsLookedForWhereItIsUsuallyInstalled {
+    when: RunTmux(connection, arguments)
+
+    ensures: the_command_runs_under_sh_with_the_usual_bin_directories(connection, arguments)
+}
+
+------------------------------------------------------------
+-- Starting a session
+------------------------------------------------------------
+
+-- A new session's name is the one typed, made safe; with none typed it is
+-- named for its command, or `shell`, with -2, -3, ... added until it is
+-- unused on the host.
+rule ANewSessionIsNamedForWhatItRuns {
+    when: StartSession(list, typed_name, command, directory)
+    requires: safe_name(typed_name) = ""
+
+    ensures: the_new_session_is_named(first_unused(list,
+        if safe_name(first_word(command)) = "": config.name_for_a_shell
+        else: safe_name(first_word(command))))
+}
+
+rule ANewSessionIsCreatedDetachedThenAttached {
+    when: StartSession(list, typed_name, command, directory)
+    requires: not session_exists(list, safe_name(typed_name))
+
+    ensures:
+        tmux_creates_detached(list.connection, safe_name(typed_name), directory)
+        Attach(list.connection, safe_name(typed_name))
+}
+
+-- The command is typed into the new session's shell rather than given to
+-- tmux to run. So it runs with the owner's login PATH (where `claude` and
+-- `opencode` live), and the session outlives the command: quitting the LLM
+-- leaves a shell to start it again in.
+rule TheCommandIsTypedIntoTheShell {
+    when: StartSession(list, typed_name, command, directory)
+    requires: command != ""
+    requires: not session_exists(list, safe_name(typed_name))
+
+    ensures: tmux_types_into(list.connection, safe_name(typed_name), command)
+}
+
+-- A name already in use attaches to that session, and starts nothing.
+rule AnExistingNameAttachesInstead {
+    when: StartSession(list, typed_name, command, directory)
+    requires: session_exists(list, safe_name(typed_name))
+
+    ensures: Attach(list.connection, safe_name(typed_name))
+    ensures: not tmux_types_into(list.connection, safe_name(typed_name), command)
+}
+
+-- A directory starting `~` is the owner's home on the host, not the phone's.
+rule ADirectoryStartingWithATildeIsTheHostsHome {
+    when: StartSession(list, typed_name, command, directory)
+    requires: starts_with_tilde(directory)
+
+    ensures: the_directory_is_expanded_on_the_host(directory)
+}
+
+------------------------------------------------------------
+-- Attaching
+------------------------------------------------------------
+
+-- An attachment is one tmux client the phone runs, in a pty the size of the
+-- phone's terminal.
+entity Attachment {
+    connection: link/Connection
+    session_name: String
+    columns: Integer
+    rows: Integer
+    session_is_still_running: Boolean
+    status: attaching | attached | detached
+
+    transitions status {
+        attaching -> attached
+        attaching -> detached
+        attached -> detached
+        detached -> attaching
+    }
+}
+
+-- Attaching asks tmux to attach, or to create the session if it has gone
+-- (`new-session -A`), in UTF-8 regardless of the host's locale, so the box
+-- drawing and symbols LLM CLIs draw with come through whole, with
+-- TERM=xterm-256color.
+rule AttachingOpensATmuxClientInAPty {
+    when: Attach(connection, name)
+    requires: connection.status = open
+
+    ensures: Attachment.created(
+        connection: connection,
+        session_name: name,
+        columns: terminal_columns(),
+        rows: terminal_rows(),
+        session_is_still_running: true,
+        status: attaching)
+    ensures: tmux_attaches_or_creates_in_utf8(connection, name)
+}
+
+-- The pty is opened at the terminal's real size, known only once it has
+-- been laid out: never at a guessed 80 by 24 that tmux would then redraw.
+rule ThePtyStartsAtTheLaidOutSize {
+    when: attachment: Attachment.created
+
+    ensures: attachment.columns = laid_out_columns()
+    ensures: attachment.rows = laid_out_rows()
+}
+
+-- The client is attached once tmux has drawn its first screen into the pty.
+rule TheFirstScreenMeansAttached {
+    when: TmuxClientDraws(attachment)
+    requires: attachment.status = attaching
+
+    ensures: attachment.status = attached
+}
+
+-- A link that drops detaches; a link remade reattaches to the same session.
+rule ADroppedLinkDetaches {
+    when: PtyLost(attachment)
+    requires: attachment.status in {attaching, attached}
+    requires: attachment.connection.status = dropped
+
+    ensures:
+        attachment.status = detached
+        attachment.session_is_still_running = true
+}
+
+rule ARemadeLinkReattaches {
+    when: Reattach(attachment)
+    requires: attachment.status = detached
+    requires: attachment.connection.status = open
+    requires: attachment.session_is_still_running
+
+    ensures: attachment.status = attaching
+    ensures: tmux_attaches_or_creates_in_utf8(attachment.connection, attachment.session_name)
+}
+
+-- The session can end on the host while attached (its last shell exits).
+-- The phone says so and offers to go back to the list, not to reattach to a
+-- session that would be created afresh.
+rule ASessionEndingOnTheHostIsSaid {
+    when: TmuxClientExits(attachment)
+    requires: attachment.status = attached
+    requires: attachment.connection.status = open
+
+    ensures:
+        attachment.status = detached
+        attachment.session_is_still_running = session_exists_on_host(attachment)
+        the_owner_is_told_the_client_exited(attachment)
+}
+
+surface TheSessionsList {
+    facing owner: hosts/Owner
+
+    context list: SessionList
+
+    exposes:
+        list.sessions
+        list.problem
+
+    provides:
+        Refresh(owner, list)
+        StartSession(list, typed_name, command, directory)
+        Attach(list.connection, name)
+        ReadSessions(list)
+        ReturnFromSession(list)
+        RunTmux(list.connection, arguments)
+
+    @guarantee NoWayToKillASession
+        -- The list offers attach and start. It offers no kill, and nothing
+        -- else in the app does either.
+}
+
+surface TheTmuxClient {
+    facing owner: hosts/Owner
+
+    context attachment: Attachment
+
+    exposes:
+        attachment.status
+        attachment.session_is_still_running
+
+    provides:
+        Detach(owner, attachment)
+        Reattach(attachment)
+        TmuxClientDraws(attachment)
+        TmuxClientExits(attachment)
+        PtyLost(attachment)
+}
