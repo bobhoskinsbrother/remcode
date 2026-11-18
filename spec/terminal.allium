@@ -389,5 +389,3 @@ surface ThePty {
         PtyOutput(terminal, bytes)
         TerminalLaidOut(terminal, columns, rows)
 }
-
-open question "The end-to-end suite needs an SSH server that takes a password and runs the owner's real tmux. Docker is not installed and dartssh2 has no server side. Which: a containerised sshd with a test user (install podman), a user-level sshd authenticating the owner's own account with the password given at run time, or a small test SSH server in Dart over a real pty?"

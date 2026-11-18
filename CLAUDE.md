@@ -122,6 +122,12 @@ Commit to `main`, never branch, and add no attribution trailers.
 
 Flutter is at `~/flutter` (stable). The Android SDK is at `~/Android/Sdk`.
 
+The end-to-end suite's SSH server is a container the run builds and starts
+itself: Alpine with `openssh`, `tmux` and a test user, from a Dockerfile in
+`integration_test/server/`, on Ubuntu's `docker.io` running **rootless**
+(`scripts/setup-docker-rootless.sh`). No system daemon, no root socket, no
+`docker` group. The emulator reaches it at `10.0.2.2`.
+
 The end-to-end suite runs on its own AVD, `remcode-api35-phone` (Pixel 8,
 API 35, x86_64). Never start, stop or install onto the `jebol-*` AVDs: JEBOL's
 tests run on them.
