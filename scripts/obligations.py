@@ -95,8 +95,116 @@ def render(by_spec, assignments):
     return "\n".join(lines) + "\n"
 
 
+TEST_ROOTS = ["test", "integration_test"]
+GROUP = re.compile(r"""\bgroup\(\s*'([^']+)'""")
+TEST = re.compile(r"""\b(?:test|testWidgets)\(\s*['"]([^'"]+)['"]""")
+GLADOS = re.compile(r"""Glados\w*\([^;]*?\)\s*\.test\(\s*['"]([^'"]+)['"]""", re.S)
+NEGATIVE = re.compile(
+    r"\b(not|no|nothing|never|refused|refuses|without|fails|stops|declin\w*|"
+    r"cannot|only|ignored|keeps|empty|leaves)\b",
+    re.I,
+)
+
+ENTITY_TESTS = {
+    "Host": "test/unit/hosts/host_form_test.dart",
+    "Phone": "test/unit/connection/open_app_test.dart",
+    "TrustedKey": "test/unit/hosts/key_trust_test.dart",
+    "Connection": "test/unit/connection/connection_test.dart",
+    "RemcodeSession": "test/unit/sessions/session_shelf_test.dart",
+    "TmuxSession": "test/unit/sessions/tmux_listing_test.dart",
+    "TmuxSessionsOnHost": "test/unit/sessions/add_session_test.dart",
+    "Attachment": "test/unit/sessions/attachment_test.dart",
+    "Terminal": "test/unit/terminal/terminal_session_test.dart",
+    "ConnectFailure": "test/unit/connection/connection_test.dart",
+    "Orientation": "test/unit/terminal/terminal_session_test.dart",
+    "ExtraKey": "test/unit/terminal/strip_keys_test.dart",
+}
+
+CONFIG_TESTS = {
+    "hosts.allium": ["test/unit/hosts/host_form_test.dart"],
+    "connection.allium": ["test/unit/connection/connection_test.dart"],
+    "sessions.allium": ["test/unit/sessions/session_shelf_test.dart"],
+    "terminal.allium": [
+        "test/unit/terminal/gestures_test.dart",
+        "test/unit/terminal/terminal_session_test.dart",
+    ],
+}
+
+SURFACE_TESTS = {
+    "TheHostList": ["test/unit/hosts/host_list_test.dart", "integration_test/sessions_test.dart"],
+    "TheKeyQuestion": ["test/unit/hosts/key_trust_test.dart", "integration_test/failures_test.dart"],
+    "TheConnection": ["test/unit/connection/open_app_test.dart", "integration_test/first_run_test.dart"],
+    "TheHost": ["test/unit/connection/connector_test.dart", "integration_test/failures_test.dart"],
+    "TheSessionsList": ["test/widget/screens_test.dart", "integration_test/sessions_test.dart"],
+    "TheTmuxClient": ["test/unit/sessions/attachment_test.dart", "integration_test/sessions_test.dart"],
+    "TheTerminal": ["test/widget/key_strip_test.dart", "integration_test/terminal_test.dart"],
+    "ThePty": ["test/unit/terminal/terminal_session_test.dart", "integration_test/terminal_test.dart"],
+}
+
+
+def test_index():
+    """Map each test file to its groups, and each group to the names of its tests."""
+    index = {}
+    for root in TEST_ROOTS:
+        for path in glob.glob(os.path.join(REPO, root, "**", "*.dart"), recursive=True):
+            text = open(path, encoding="utf-8").read()
+            marks = sorted(
+                [(m.start(), "group", m.group(1)) for m in GROUP.finditer(text)]
+                + [(m.start(), "test", m.group(1)) for m in TEST.finditer(text)]
+                + [(m.start(), "test", m.group(1)) for m in GLADOS.finditer(text)]
+            )
+            groups = collections.defaultdict(list)
+            current = ""
+            for _, kind, name in marks:
+                if kind == "group":
+                    current = name
+                else:
+                    groups[current].append(name)
+                    groups[name].append(name)
+            index[os.path.relpath(path, REPO)] = groups
+    return index
+
+
+def files_naming(index, name, negative_only=False):
+    found = []
+    for path, groups in sorted(index.items()):
+        for group, tests in groups.items():
+            if name in group or any(name in t for t in tests):
+                relevant = [t for t in tests if name in group or name in t]
+                if not negative_only or any(NEGATIVE.search(t) for t in relevant):
+                    found.append(path)
+                    break
+    return found
+
+
+def discover(obligation, spec_name, index):
+    kind, _, rest = obligation["id"].partition(".")
+    head = rest.split(".")[0]
+    if kind in ("rule-success", "rule-entity-creation", "when-set"):
+        return files_naming(index, head)
+    if kind == "rule-failure":
+        return files_naming(index, head, negative_only=True)
+    if kind == "invariant":
+        return files_naming(index, head)
+    if kind == "config-default":
+        return [p for p in CONFIG_TESTS.get(spec_name, []) if p in index]
+    if kind.startswith("surface-"):
+        return [p for p in SURFACE_TESTS.get(head, []) if p in index]
+    if head in ENTITY_TESTS and ENTITY_TESTS[head] in index:
+        return [ENTITY_TESTS[head]]
+    return []
+
+
 def main():
     assignments = existing_assignments()
+    index = test_index()
+    for path in sorted(glob.glob(os.path.join(REPO, "spec", "*.allium"))):
+        spec_name = os.path.basename(path)
+        for obligation in plan(path):
+            if assignments.get(obligation["id"], "(none)") == "(none)":
+                found = discover(obligation, spec_name, index)
+                if found:
+                    assignments[obligation["id"]] = ", ".join(found)
     by_spec = {
         os.path.basename(path): plan(path)
         for path in sorted(glob.glob(os.path.join(REPO, "spec", "*.allium")))

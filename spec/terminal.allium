@@ -28,6 +28,9 @@ config {
     -- How long the target waits after pasting before Enter, so a CLI that
     -- reads a bracketed paste as one chunk has taken it before the Enter.
     pause_before_enter: Duration = 150.milliseconds
+    -- No key on the strip is narrower or shorter than this: Android's
+    -- minimum touch target.
+    smallest_key_in_dp: Integer = 48
 }
 
 ------------------------------------------------------------
@@ -329,15 +332,37 @@ rule TurningThePhoneKeepsTheAttachment {
         the_attachment_is_unchanged(terminal.attachment)
 }
 
--- The strip is one row either way up. Held upright, each key takes an
--- equal share of the width. Held sideways, where height is short, the
--- strip is shorter and there is no title bar at all: only the terminal,
--- the strip and the floating button.
-rule PortraitShowsTheStripAcrossTheWidth {
+-- The strip is one row either way up, and every key on it is at least the
+-- smallest touch target in both width and height. When all its keys fit
+-- across the screen at that size they share the width equally; when they
+-- do not, they keep the smallest size and the strip scrolls sideways.
+invariant NoStripKeyIsSmallerThanATouchTarget {
+    for key in strip_keys():
+        key.width_in_dp >= config.smallest_key_in_dp
+            and key.height_in_dp >= config.smallest_key_in_dp
+}
+
+rule TheStripFillsTheWidthWhenItsKeysFit {
+    when: TerminalLaidOut(terminal, columns, rows)
+    requires: strip_keys().count * config.smallest_key_in_dp <= screen_width_in_dp()
+
+    ensures: the_strip_keys_share_the_width_equally()
+}
+
+rule TheStripScrollsWhenItsKeysDoNotFit {
+    when: TerminalLaidOut(terminal, columns, rows)
+    requires: strip_keys().count * config.smallest_key_in_dp > screen_width_in_dp()
+
+    ensures: the_strip_keys_are_the_smallest_size(config.smallest_key_in_dp)
+    ensures: the_strip_scrolls_sideways()
+}
+
+-- Held upright the title bar shows the session; held sideways there is no
+-- title bar at all: only the terminal, the strip and the floating button.
+rule PortraitShowsTheTitleBar {
     when: PhoneTurned(terminal, orientation)
     requires: orientation = portrait
 
-    ensures: the_strip_keys_share_the_width_equally()
     ensures: the_title_bar_shows(
         remcode_session_name(terminal.attachment),
         host_name(terminal.attachment),
@@ -355,11 +380,10 @@ rule LandscapeStillShowsTroubleOnTheTerminal {
     ensures: the_terminal_shows_the_connection_state(terminal)
 }
 
-rule LandscapeShowsAShorterStrip {
+rule LandscapeHasNoTitleBar {
     when: PhoneTurned(terminal, orientation)
     requires: orientation = landscape
 
-    ensures: the_strip_is_shorter()
     ensures: there_is_no_title_bar()
 }
 

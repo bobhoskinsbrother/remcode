@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+import os
+import re
+import sys
+import termios
+import tty
+
+lines = [f"conversation line {n}" for n in range(1, 301)]
+top = len(lines)
+wheel = re.compile(rb"\x1b\[<(64|65);\d+;\d+M")
+
+
+def size():
+    try:
+        return os.get_terminal_size()
+    except OSError:
+        return os.terminal_size((80, 24))
+
+
+def draw():
+    columns, rows = size()
+    view = lines[max(0, top - (rows - 2)):top]
+    out = ["\x1b[H\x1b[2J", "opencode stand-in\r\n"]
+    out += [line[:columns] + "\r\n" for line in view]
+    out.append(f"scrolled to {top}")
+    sys.stdout.write("".join(out))
+    sys.stdout.flush()
+
+
+fd = sys.stdin.fileno()
+saved = termios.tcgetattr(fd)
+tty.setraw(fd)
+sys.stdout.write("\x1b[?1049h\x1b[?1000h\x1b[?1006h")
+draw()
+try:
+    while True:
+        data = os.read(fd, 1024)
+        if not data or data == b"\x03":
+            break
+        for match in wheel.finditer(data):
+            top = max(1, top - 3) if match.group(1) == b"64" else min(len(lines), top + 3)
+        draw()
+finally:
+    sys.stdout.write("\x1b[?1006l\x1b[?1000l\x1b[?1049l")
+    sys.stdout.flush()
+    termios.tcsetattr(fd, termios.TCSADRAIN, saved)

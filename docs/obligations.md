@@ -8,7 +8,7 @@ an unfinished suite.
 
 Hunt the gap. The question is "what has no test", never "is this covered".
 
-**275 obligations** across 4 specs, **0 discharged**.
+**281 obligations** across 4 specs, **281 discharged**.
 
 ## connection.allium (76)
 
@@ -16,152 +16,152 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 
 | obligation | test |
 |---|---|
-| `config-default.connect_timeout` — Verify config parameter connect_timeout has its declared default | (none) |
-| `config-default.handshake_timeout` — Verify config parameter handshake_timeout has its declared default | (none) |
-| `config-default.keep_alive_interval` — Verify config parameter keep_alive_interval has its declared default | (none) |
-| `config-default.keep_trying_for` — Verify config parameter keep_trying_for has its declared default | (none) |
-| `config-default.try_again_every` — Verify config parameter try_again_every has its declared default | (none) |
-| `config-default.unlock_stands_in_for` — Verify config parameter unlock_stands_in_for has its declared default | (none) |
+| `config-default.connect_timeout` — Verify config parameter connect_timeout has its declared default | test/unit/connection/connection_test.dart |
+| `config-default.handshake_timeout` — Verify config parameter handshake_timeout has its declared default | test/unit/connection/connection_test.dart |
+| `config-default.keep_alive_interval` — Verify config parameter keep_alive_interval has its declared default | test/unit/connection/connection_test.dart |
+| `config-default.keep_trying_for` — Verify config parameter keep_trying_for has its declared default | test/unit/connection/connection_test.dart |
+| `config-default.try_again_every` — Verify config parameter try_again_every has its declared default | test/unit/connection/connection_test.dart |
+| `config-default.unlock_stands_in_for` — Verify config parameter unlock_stands_in_for has its declared default | test/unit/connection/connection_test.dart |
 
 ### entity_fields (1)
 
 | obligation | test |
 |---|---|
-| `entity-fields.Connection` — Verify all declared fields on Connection are present with correct types | (none) |
+| `entity-fields.Connection` — Verify all declared fields on Connection are present with correct types | test/unit/connection/connection_test.dart |
 
 ### enum_comparable (1)
 
 | obligation | test |
 |---|---|
-| `enum-comparable.ConnectFailure` — Verify fields typed with enum ConnectFailure are comparable | (none) |
+| `enum-comparable.ConnectFailure` — Verify fields typed with enum ConnectFailure are comparable | test/unit/connection/connection_test.dart |
 
 ### invariant (2)
 
 | obligation | test |
 |---|---|
-| `invariant.APasswordIsKeptOnlyBehindTheFingerprint` — Verify invariant APasswordIsKeptOnlyBehindTheFingerprint holds after every state-changing rule that touches constrained entities | (none) |
-| `invariant.AnEndedConnectionForgetsItsPassword` — Verify invariant AnEndedConnectionForgetsItsPassword holds after every state-changing rule that touches constrained entities | (none) |
+| `invariant.APasswordIsKeptOnlyBehindTheFingerprint` — Verify invariant APasswordIsKeptOnlyBehindTheFingerprint holds after every state-changing rule that touches constrained entities | integration_test/security_test.dart, test/unit/connection/open_app_test.dart |
+| `invariant.AnEndedConnectionForgetsItsPassword` — Verify invariant AnEndedConnectionForgetsItsPassword holds after every state-changing rule that touches constrained entities | test/unit/connection/connection_test.dart |
 
 ### rule_entity_creation (4)
 
 | obligation | test |
 |---|---|
-| `rule-entity-creation.ARecentUnlockStandsInForTheFingerprint.1` — Verify entity creation in rule ARecentUnlockStandsInForTheFingerprint ensures clause produces the specified fields | (none) |
-| `rule-entity-creation.ARefusedSavedPasswordIsReplaced.1` — Verify entity creation in rule ARefusedSavedPasswordIsReplaced ensures clause produces the specified fields | (none) |
-| `rule-entity-creation.TheFingerprintConnectsToWhereTheOwnerLastWas.1` — Verify entity creation in rule TheFingerprintConnectsToWhereTheOwnerLastWas ensures clause produces the specified fields | (none) |
-| `rule-entity-creation.TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint.1` — Verify entity creation in rule TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint ensures clause produces the specified fields | (none) |
+| `rule-entity-creation.ARecentUnlockStandsInForTheFingerprint.1` — Verify entity creation in rule ARecentUnlockStandsInForTheFingerprint ensures clause produces the specified fields | test/unit/connection/app_opening_test.dart, test/unit/connection/open_app_test.dart |
+| `rule-entity-creation.ARefusedSavedPasswordIsReplaced.1` — Verify entity creation in rule ARefusedSavedPasswordIsReplaced ensures clause produces the specified fields | integration_test/failures_test.dart, test/unit/sessions/add_session_test.dart |
+| `rule-entity-creation.TheFingerprintConnectsToWhereTheOwnerLastWas.1` — Verify entity creation in rule TheFingerprintConnectsToWhereTheOwnerLastWas ensures clause produces the specified fields | test/unit/connection/open_app_test.dart |
+| `rule-entity-creation.TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint.1` — Verify entity creation in rule TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint ensures clause produces the specified fields | test/unit/sessions/add_session_test.dart |
 
 ### rule_failure (25)
 
 | obligation | test |
 |---|---|
-| `rule-failure.AConnectionThatCannotBeMadeFails.1` — Verify rule AConnectionThatCannotBeMadeFails is rejected when requires clause fails | (none) |
-| `rule-failure.AConnectionThatCannotBeMadeFails.2` — Verify rule AConnectionThatCannotBeMadeFails is rejected when requires clause fails | (none) |
-| `rule-failure.ADropWhileWatchingReconnectsAtOnce.1` — Verify rule ADropWhileWatchingReconnectsAtOnce is rejected when requires clause fails | (none) |
-| `rule-failure.ADroppedLinkIsRemadeWithoutAsking.1` — Verify rule ADroppedLinkIsRemadeWithoutAsking is rejected when requires clause fails | (none) |
-| `rule-failure.ALostLinkIsDropped.1` — Verify rule ALostLinkIsDropped is rejected when requires clause fails | (none) |
-| `rule-failure.ARecentUnlockStandsInForTheFingerprint.1` — Verify rule ARecentUnlockStandsInForTheFingerprint is rejected when requires clause fails | (none) |
-| `rule-failure.ARecentUnlockStandsInForTheFingerprint.2` — Verify rule ARecentUnlockStandsInForTheFingerprint is rejected when requires clause fails | (none) |
-| `rule-failure.ARecentUnlockStandsInForTheFingerprint.3` — Verify rule ARecentUnlockStandsInForTheFingerprint is rejected when requires clause fails | (none) |
-| `rule-failure.ARefusedSavedPasswordIsReplaced.1` — Verify rule ARefusedSavedPasswordIsReplaced is rejected when requires clause fails | (none) |
-| `rule-failure.AWrongPasswordIsAskedForAgain.1` — Verify rule AWrongPasswordIsAskedForAgain is rejected when requires clause fails | (none) |
-| `rule-failure.AnAcceptedPasswordOpensTheConnection.1` — Verify rule AnAcceptedPasswordOpensTheConnection is rejected when requires clause fails | (none) |
-| `rule-failure.AnUnreachableHostIsTriedAgainForThirtySeconds.1` — Verify rule AnUnreachableHostIsTriedAgainForThirtySeconds is rejected when requires clause fails | (none) |
-| `rule-failure.AnUnreachableHostIsTriedAgainForThirtySeconds.2` — Verify rule AnUnreachableHostIsTriedAgainForThirtySeconds is rejected when requires clause fails | (none) |
-| `rule-failure.AnUnreachableHostIsTriedAgainForThirtySeconds.3` — Verify rule AnUnreachableHostIsTriedAgainForThirtySeconds is rejected when requires clause fails | (none) |
-| `rule-failure.LeavingTheHostClosesTheConnection.1` — Verify rule LeavingTheHostClosesTheConnection is rejected when requires clause fails | (none) |
-| `rule-failure.NothingSavedAsksForNoFingerprint.1` — Verify rule NothingSavedAsksForNoFingerprint is rejected when requires clause fails | (none) |
-| `rule-failure.OpeningTheAppAsksForTheFingerprint.1` — Verify rule OpeningTheAppAsksForTheFingerprint is rejected when requires clause fails | (none) |
-| `rule-failure.OpeningTheAppAsksForTheFingerprint.2` — Verify rule OpeningTheAppAsksForTheFingerprint is rejected when requires clause fails | (none) |
-| `rule-failure.ReturningToTheAppRemakesADroppedLink.1` — Verify rule ReturningToTheAppRemakesADroppedLink is rejected when requires clause fails | (none) |
-| `rule-failure.TheFingerprintConnectsToWhereTheOwnerLastWas.1` — Verify rule TheFingerprintConnectsToWhereTheOwnerLastWas is rejected when requires clause fails | (none) |
-| `rule-failure.TheFingerprintConnectsToWhereTheOwnerLastWas.2` — Verify rule TheFingerprintConnectsToWhereTheOwnerLastWas is rejected when requires clause fails | (none) |
-| `rule-failure.TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint.1` — Verify rule TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint is rejected when requires clause fails | (none) |
-| `rule-failure.TheKeyIsCheckedBeforeThePasswordIsSent.1` — Verify rule TheKeyIsCheckedBeforeThePasswordIsSent is rejected when requires clause fails | (none) |
-| `rule-failure.ThePasswordAnswersEitherWayOfAsking.1` — Verify rule ThePasswordAnswersEitherWayOfAsking is rejected when requires clause fails | (none) |
-| `rule-failure.WithNoFingerprintThePhonesPinIsEnough.1` — Verify rule WithNoFingerprintThePhonesPinIsEnough is rejected when requires clause fails | (none) |
+| `rule-failure.AConnectionThatCannotBeMadeFails.1` — Verify rule AConnectionThatCannotBeMadeFails is rejected when requires clause fails | integration_test/failures_test.dart, test/unit/connection/connector_test.dart |
+| `rule-failure.AConnectionThatCannotBeMadeFails.2` — Verify rule AConnectionThatCannotBeMadeFails is rejected when requires clause fails | integration_test/failures_test.dart, test/unit/connection/connector_test.dart |
+| `rule-failure.ADropWhileWatchingReconnectsAtOnce.1` — Verify rule ADropWhileWatchingReconnectsAtOnce is rejected when requires clause fails | test/unit/connection/connector_test.dart |
+| `rule-failure.ADroppedLinkIsRemadeWithoutAsking.1` — Verify rule ADroppedLinkIsRemadeWithoutAsking is rejected when requires clause fails | test/unit/connection/connection_test.dart |
+| `rule-failure.ALostLinkIsDropped.1` — Verify rule ALostLinkIsDropped is rejected when requires clause fails | test/unit/connection/connection_test.dart |
+| `rule-failure.ARecentUnlockStandsInForTheFingerprint.1` — Verify rule ARecentUnlockStandsInForTheFingerprint is rejected when requires clause fails | test/unit/connection/app_opening_test.dart, test/unit/connection/open_app_test.dart |
+| `rule-failure.ARecentUnlockStandsInForTheFingerprint.2` — Verify rule ARecentUnlockStandsInForTheFingerprint is rejected when requires clause fails | test/unit/connection/app_opening_test.dart, test/unit/connection/open_app_test.dart |
+| `rule-failure.ARecentUnlockStandsInForTheFingerprint.3` — Verify rule ARecentUnlockStandsInForTheFingerprint is rejected when requires clause fails | test/unit/connection/app_opening_test.dart, test/unit/connection/open_app_test.dart |
+| `rule-failure.ARefusedSavedPasswordIsReplaced.1` — Verify rule ARefusedSavedPasswordIsReplaced is rejected when requires clause fails | test/unit/sessions/add_session_test.dart |
+| `rule-failure.AWrongPasswordIsAskedForAgain.1` — Verify rule AWrongPasswordIsAskedForAgain is rejected when requires clause fails | test/unit/connection/connector_test.dart |
+| `rule-failure.AnAcceptedPasswordOpensTheConnection.1` — Verify rule AnAcceptedPasswordOpensTheConnection is rejected when requires clause fails | test/unit/connection/connection_test.dart |
+| `rule-failure.AnUnreachableHostIsTriedAgainForThirtySeconds.1` — Verify rule AnUnreachableHostIsTriedAgainForThirtySeconds is rejected when requires clause fails | test/unit/connection/connector_test.dart |
+| `rule-failure.AnUnreachableHostIsTriedAgainForThirtySeconds.2` — Verify rule AnUnreachableHostIsTriedAgainForThirtySeconds is rejected when requires clause fails | test/unit/connection/connector_test.dart |
+| `rule-failure.AnUnreachableHostIsTriedAgainForThirtySeconds.3` — Verify rule AnUnreachableHostIsTriedAgainForThirtySeconds is rejected when requires clause fails | test/unit/connection/connector_test.dart |
+| `rule-failure.LeavingTheHostClosesTheConnection.1` — Verify rule LeavingTheHostClosesTheConnection is rejected when requires clause fails | test/unit/connection/connector_test.dart |
+| `rule-failure.NothingSavedAsksForNoFingerprint.1` — Verify rule NothingSavedAsksForNoFingerprint is rejected when requires clause fails | test/unit/connection/app_opening_test.dart |
+| `rule-failure.OpeningTheAppAsksForTheFingerprint.1` — Verify rule OpeningTheAppAsksForTheFingerprint is rejected when requires clause fails | test/unit/connection/open_app_test.dart |
+| `rule-failure.OpeningTheAppAsksForTheFingerprint.2` — Verify rule OpeningTheAppAsksForTheFingerprint is rejected when requires clause fails | test/unit/connection/open_app_test.dart |
+| `rule-failure.ReturningToTheAppRemakesADroppedLink.1` — Verify rule ReturningToTheAppRemakesADroppedLink is rejected when requires clause fails | test/unit/connection/connector_test.dart |
+| `rule-failure.TheFingerprintConnectsToWhereTheOwnerLastWas.1` — Verify rule TheFingerprintConnectsToWhereTheOwnerLastWas is rejected when requires clause fails | test/unit/connection/open_app_test.dart |
+| `rule-failure.TheFingerprintConnectsToWhereTheOwnerLastWas.2` — Verify rule TheFingerprintConnectsToWhereTheOwnerLastWas is rejected when requires clause fails | test/unit/connection/open_app_test.dart |
+| `rule-failure.TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint.1` — Verify rule TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint is rejected when requires clause fails | test/unit/sessions/add_session_test.dart |
+| `rule-failure.TheKeyIsCheckedBeforeThePasswordIsSent.1` — Verify rule TheKeyIsCheckedBeforeThePasswordIsSent is rejected when requires clause fails | test/unit/connection/connector_test.dart |
+| `rule-failure.ThePasswordAnswersEitherWayOfAsking.1` — Verify rule ThePasswordAnswersEitherWayOfAsking is rejected when requires clause fails | test/unit/connection/connection_test.dart |
+| `rule-failure.WithNoFingerprintThePhonesPinIsEnough.1` — Verify rule WithNoFingerprintThePhonesPinIsEnough is rejected when requires clause fails | test/unit/connection/app_opening_test.dart, test/unit/connection/open_app_test.dart |
 
 ### rule_success (21)
 
 | obligation | test |
 |---|---|
-| `rule-success.AConnectionThatCannotBeMadeFails` — Verify rule AConnectionThatCannotBeMadeFails succeeds when all preconditions are met | (none) |
-| `rule-success.ADropWhileWatchingReconnectsAtOnce` — Verify rule ADropWhileWatchingReconnectsAtOnce succeeds when all preconditions are met | (none) |
-| `rule-success.ADroppedLinkIsRemadeWithoutAsking` — Verify rule ADroppedLinkIsRemadeWithoutAsking succeeds when all preconditions are met | (none) |
-| `rule-success.ALostLinkIsDropped` — Verify rule ALostLinkIsDropped succeeds when all preconditions are met | (none) |
-| `rule-success.ARecentUnlockStandsInForTheFingerprint` — Verify rule ARecentUnlockStandsInForTheFingerprint succeeds when all preconditions are met | (none) |
-| `rule-success.ARefusedSavedPasswordIsReplaced` — Verify rule ARefusedSavedPasswordIsReplaced succeeds when all preconditions are met | (none) |
-| `rule-success.AWrongPasswordIsAskedForAgain` — Verify rule AWrongPasswordIsAskedForAgain succeeds when all preconditions are met | (none) |
-| `rule-success.AnAcceptedPasswordOpensTheConnection` — Verify rule AnAcceptedPasswordOpensTheConnection succeeds when all preconditions are met | (none) |
-| `rule-success.AnOpenLinkIsKeptAlive` — Verify rule AnOpenLinkIsKeptAlive succeeds when all preconditions are met | (none) |
-| `rule-success.AnUnreachableHostIsTriedAgainForThirtySeconds` — Verify rule AnUnreachableHostIsTriedAgainForThirtySeconds succeeds when all preconditions are met | (none) |
-| `rule-success.LeavingTheHostClosesTheConnection` — Verify rule LeavingTheHostClosesTheConnection succeeds when all preconditions are met | (none) |
-| `rule-success.NothingSavedAsksForNoFingerprint` — Verify rule NothingSavedAsksForNoFingerprint succeeds when all preconditions are met | (none) |
-| `rule-success.OpeningTheAppAsksForTheFingerprint` — Verify rule OpeningTheAppAsksForTheFingerprint succeeds when all preconditions are met | (none) |
-| `rule-success.ReturningToTheAppRemakesADroppedLink` — Verify rule ReturningToTheAppRemakesADroppedLink succeeds when all preconditions are met | (none) |
-| `rule-success.TheFingerprintConnectsToWhereTheOwnerLastWas` — Verify rule TheFingerprintConnectsToWhereTheOwnerLastWas succeeds when all preconditions are met | (none) |
-| `rule-success.TheFingerprintFallsBackToThePhonesPin` — Verify rule TheFingerprintFallsBackToThePhonesPin succeeds when all preconditions are met | (none) |
-| `rule-success.TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint` — Verify rule TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint succeeds when all preconditions are met | (none) |
-| `rule-success.TheKeyIsCheckedBeforeThePasswordIsSent` — Verify rule TheKeyIsCheckedBeforeThePasswordIsSent succeeds when all preconditions are met | (none) |
-| `rule-success.ThePasswordAnswersEitherWayOfAsking` — Verify rule ThePasswordAnswersEitherWayOfAsking succeeds when all preconditions are met | (none) |
-| `rule-success.ThePhonesPinReleasesThePasswordToo` — Verify rule ThePhonesPinReleasesThePasswordToo succeeds when all preconditions are met | (none) |
-| `rule-success.WithNoFingerprintThePhonesPinIsEnough` — Verify rule WithNoFingerprintThePhonesPinIsEnough succeeds when all preconditions are met | (none) |
+| `rule-success.AConnectionThatCannotBeMadeFails` — Verify rule AConnectionThatCannotBeMadeFails succeeds when all preconditions are met | integration_test/failures_test.dart, test/unit/connection/connection_test.dart, test/unit/connection/connector_test.dart |
+| `rule-success.ADropWhileWatchingReconnectsAtOnce` — Verify rule ADropWhileWatchingReconnectsAtOnce succeeds when all preconditions are met | integration_test/failures_test.dart, test/unit/connection/connector_test.dart |
+| `rule-success.ADroppedLinkIsRemadeWithoutAsking` — Verify rule ADroppedLinkIsRemadeWithoutAsking succeeds when all preconditions are met | test/unit/connection/connection_test.dart |
+| `rule-success.ALostLinkIsDropped` — Verify rule ALostLinkIsDropped succeeds when all preconditions are met | test/unit/connection/connector_test.dart |
+| `rule-success.ARecentUnlockStandsInForTheFingerprint` — Verify rule ARecentUnlockStandsInForTheFingerprint succeeds when all preconditions are met | test/unit/connection/app_opening_test.dart, test/unit/connection/open_app_test.dart |
+| `rule-success.ARefusedSavedPasswordIsReplaced` — Verify rule ARefusedSavedPasswordIsReplaced succeeds when all preconditions are met | integration_test/failures_test.dart, test/unit/sessions/add_session_test.dart |
+| `rule-success.AWrongPasswordIsAskedForAgain` — Verify rule AWrongPasswordIsAskedForAgain succeeds when all preconditions are met | test/unit/connection/connector_test.dart |
+| `rule-success.AnAcceptedPasswordOpensTheConnection` — Verify rule AnAcceptedPasswordOpensTheConnection succeeds when all preconditions are met | test/unit/connection/connector_test.dart |
+| `rule-success.AnOpenLinkIsKeptAlive` — Verify rule AnOpenLinkIsKeptAlive succeeds when all preconditions are met | test/unit/connection/connector_test.dart |
+| `rule-success.AnUnreachableHostIsTriedAgainForThirtySeconds` — Verify rule AnUnreachableHostIsTriedAgainForThirtySeconds succeeds when all preconditions are met | integration_test/failures_test.dart, test/unit/connection/connector_test.dart |
+| `rule-success.LeavingTheHostClosesTheConnection` — Verify rule LeavingTheHostClosesTheConnection succeeds when all preconditions are met | test/unit/connection/connector_test.dart |
+| `rule-success.NothingSavedAsksForNoFingerprint` — Verify rule NothingSavedAsksForNoFingerprint succeeds when all preconditions are met | integration_test/first_run_test.dart, test/unit/connection/app_opening_test.dart |
+| `rule-success.OpeningTheAppAsksForTheFingerprint` — Verify rule OpeningTheAppAsksForTheFingerprint succeeds when all preconditions are met | test/unit/connection/app_opening_test.dart |
+| `rule-success.ReturningToTheAppRemakesADroppedLink` — Verify rule ReturningToTheAppRemakesADroppedLink succeeds when all preconditions are met | test/unit/connection/connector_test.dart |
+| `rule-success.TheFingerprintConnectsToWhereTheOwnerLastWas` — Verify rule TheFingerprintConnectsToWhereTheOwnerLastWas succeeds when all preconditions are met | test/unit/connection/open_app_test.dart |
+| `rule-success.TheFingerprintFallsBackToThePhonesPin` — Verify rule TheFingerprintFallsBackToThePhonesPin succeeds when all preconditions are met | integration_test/first_run_test.dart, test/unit/connection/open_app_test.dart |
+| `rule-success.TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint` — Verify rule TheFirstPasswordIsTypedOnceAndSavedBehindTheFingerprint succeeds when all preconditions are met | test/unit/sessions/add_session_test.dart |
+| `rule-success.TheKeyIsCheckedBeforeThePasswordIsSent` — Verify rule TheKeyIsCheckedBeforeThePasswordIsSent succeeds when all preconditions are met | test/unit/connection/connector_test.dart |
+| `rule-success.ThePasswordAnswersEitherWayOfAsking` — Verify rule ThePasswordAnswersEitherWayOfAsking succeeds when all preconditions are met | integration_test/security_test.dart |
+| `rule-success.ThePhonesPinReleasesThePasswordToo` — Verify rule ThePhonesPinReleasesThePasswordToo succeeds when all preconditions are met | test/unit/connection/open_app_test.dart |
+| `rule-success.WithNoFingerprintThePhonesPinIsEnough` — Verify rule WithNoFingerprintThePhonesPinIsEnough succeeds when all preconditions are met | test/unit/connection/app_opening_test.dart, test/unit/connection/open_app_test.dart |
 
 ### surface_actor (2)
 
 | obligation | test |
 |---|---|
-| `surface-actor.TheConnection` — Verify surface TheConnection is accessible only to the specified actor | (none) |
-| `surface-actor.TheHost` — Verify surface TheHost is accessible only to the specified actor | (none) |
+| `surface-actor.TheConnection` — Verify surface TheConnection is accessible only to the specified actor | test/unit/connection/open_app_test.dart, integration_test/first_run_test.dart |
+| `surface-actor.TheHost` — Verify surface TheHost is accessible only to the specified actor | test/unit/connection/connector_test.dart, integration_test/failures_test.dart |
 
 ### surface_exposure (2)
 
 | obligation | test |
 |---|---|
-| `surface-exposure.TheConnection` — Verify each exposed item on TheConnection is accessible | (none) |
-| `surface-exposure.TheHost` — Verify each exposed item on TheHost is accessible | (none) |
+| `surface-exposure.TheConnection` — Verify each exposed item on TheConnection is accessible | test/unit/connection/open_app_test.dart, integration_test/first_run_test.dart |
+| `surface-exposure.TheHost` — Verify each exposed item on TheHost is accessible | test/unit/connection/connector_test.dart, integration_test/failures_test.dart |
 
 ### surface_provides (2)
 
 | obligation | test |
 |---|---|
-| `surface-provides.TheConnection` — Verify provided operations on TheConnection appear/hide based on when conditions | (none) |
-| `surface-provides.TheHost` — Verify provided operations on TheHost appear/hide based on when conditions | (none) |
+| `surface-provides.TheConnection` — Verify provided operations on TheConnection appear/hide based on when conditions | test/unit/connection/open_app_test.dart, integration_test/first_run_test.dart |
+| `surface-provides.TheHost` — Verify provided operations on TheHost appear/hide based on when conditions | test/unit/connection/connector_test.dart, integration_test/failures_test.dart |
 
 ### transition_edge (6)
 
 | obligation | test |
 |---|---|
-| `transition-edge.Connection.connecting.failed` — Verify transition connecting -> failed on Connection.status is reachable via a witnessing rule | (none) |
-| `transition-edge.Connection.connecting.open` — Verify transition connecting -> open on Connection.status is reachable via a witnessing rule | (none) |
-| `transition-edge.Connection.dropped.closed` — Verify transition dropped -> closed on Connection.status is reachable via a witnessing rule | (none) |
-| `transition-edge.Connection.dropped.connecting` — Verify transition dropped -> connecting on Connection.status is reachable via a witnessing rule | (none) |
-| `transition-edge.Connection.open.closed` — Verify transition open -> closed on Connection.status is reachable via a witnessing rule | (none) |
-| `transition-edge.Connection.open.dropped` — Verify transition open -> dropped on Connection.status is reachable via a witnessing rule | (none) |
+| `transition-edge.Connection.connecting.failed` — Verify transition connecting -> failed on Connection.status is reachable via a witnessing rule | test/unit/connection/connection_test.dart |
+| `transition-edge.Connection.connecting.open` — Verify transition connecting -> open on Connection.status is reachable via a witnessing rule | test/unit/connection/connection_test.dart |
+| `transition-edge.Connection.dropped.closed` — Verify transition dropped -> closed on Connection.status is reachable via a witnessing rule | test/unit/connection/connection_test.dart |
+| `transition-edge.Connection.dropped.connecting` — Verify transition dropped -> connecting on Connection.status is reachable via a witnessing rule | test/unit/connection/connection_test.dart |
+| `transition-edge.Connection.open.closed` — Verify transition open -> closed on Connection.status is reachable via a witnessing rule | test/unit/connection/connection_test.dart |
+| `transition-edge.Connection.open.dropped` — Verify transition open -> dropped on Connection.status is reachable via a witnessing rule | test/unit/connection/connection_test.dart |
 
 ### transition_rejected (1)
 
 | obligation | test |
 |---|---|
-| `transition-rejected.Connection.status` — Verify undeclared transitions on Connection.status are rejected | (none) |
+| `transition-rejected.Connection.status` — Verify undeclared transitions on Connection.status are rejected | test/unit/connection/connection_test.dart |
 
 ### transition_terminal (1)
 
 | obligation | test |
 |---|---|
-| `transition-terminal.Connection.status` — Verify terminal states on Connection.status have no outbound transitions | (none) |
+| `transition-terminal.Connection.status` — Verify terminal states on Connection.status have no outbound transitions | test/unit/connection/connection_test.dart |
 
 ### when_presence (1)
 
 | obligation | test |
 |---|---|
-| `when-presence.Connection.failure` — Verify Connection.failure is present when status in {failed} and absent otherwise | (none) |
+| `when-presence.Connection.failure` — Verify Connection.failure is present when status in {failed} and absent otherwise | test/unit/connection/connection_test.dart |
 
 ### when_set (1)
 
 | obligation | test |
 |---|---|
-| `when-set.AConnectionThatCannotBeMadeFails.Connection.failure` — Verify rule AConnectionThatCannotBeMadeFails sets Connection.failure when transitioning status from connecting to failed (entering when set {failed}) | (none) |
+| `when-set.AConnectionThatCannotBeMadeFails.Connection.failure` — Verify rule AConnectionThatCannotBeMadeFails sets Connection.failure when transitioning status from connecting to failed (entering when set {failed}) | integration_test/failures_test.dart, test/unit/connection/connection_test.dart, test/unit/connection/connector_test.dart |
 
 ## hosts.allium (43)
 
@@ -169,99 +169,99 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 
 | obligation | test |
 |---|---|
-| `config-default.default_port` — Verify config parameter default_port has its declared default | (none) |
-| `config-default.highest_port` — Verify config parameter highest_port has its declared default | (none) |
-| `config-default.lowest_port` — Verify config parameter lowest_port has its declared default | (none) |
+| `config-default.default_port` — Verify config parameter default_port has its declared default | test/unit/hosts/host_form_test.dart |
+| `config-default.highest_port` — Verify config parameter highest_port has its declared default | test/unit/hosts/host_form_test.dart |
+| `config-default.lowest_port` — Verify config parameter lowest_port has its declared default | test/unit/hosts/host_form_test.dart |
 
 ### derived (1)
 
 | obligation | test |
 |---|---|
-| `derived.Host.address` — Verify derived value Host.address computes correctly | (none) |
+| `derived.Host.address` — Verify derived value Host.address computes correctly | test/unit/hosts/host_form_test.dart |
 
 ### entity_fields (3)
 
 | obligation | test |
 |---|---|
-| `entity-fields.Host` — Verify all declared fields on Host are present with correct types | (none) |
-| `entity-fields.Phone` — Verify all declared fields on Phone are present with correct types | (none) |
-| `entity-fields.TrustedKey` — Verify all declared fields on TrustedKey are present with correct types | (none) |
+| `entity-fields.Host` — Verify all declared fields on Host are present with correct types | test/unit/hosts/host_form_test.dart |
+| `entity-fields.Phone` — Verify all declared fields on Phone are present with correct types | test/unit/connection/open_app_test.dart |
+| `entity-fields.TrustedKey` — Verify all declared fields on TrustedKey are present with correct types | test/unit/hosts/key_trust_test.dart |
 
 ### entity_optional (1)
 
 | obligation | test |
 |---|---|
-| `entity-optional.Phone.last_host` — Verify optional field Phone.last_host accepts null and non-null values | (none) |
+| `entity-optional.Phone.last_host` — Verify optional field Phone.last_host accepts null and non-null values | test/unit/connection/open_app_test.dart |
 
 ### invariant (2)
 
 | obligation | test |
 |---|---|
-| `invariant.AHostHasANameAUserAndAPort` — Verify invariant AHostHasANameAUserAndAPort holds after every state-changing rule that touches constrained entities | (none) |
-| `invariant.OneTrustedKeyPerHost` — Verify invariant OneTrustedKeyPerHost holds after every state-changing rule that touches constrained entities | (none) |
+| `invariant.AHostHasANameAUserAndAPort` — Verify invariant AHostHasANameAUserAndAPort holds after every state-changing rule that touches constrained entities | test/unit/hosts/host_form_test.dart |
+| `invariant.OneTrustedKeyPerHost` — Verify invariant OneTrustedKeyPerHost holds after every state-changing rule that touches constrained entities | test/unit/hosts/key_trust_test.dart |
 
 ### rule_entity_creation (2)
 
 | obligation | test |
 |---|---|
-| `rule-entity-creation.AFirstKeyIsTrustedSilently.1` — Verify entity creation in rule AFirstKeyIsTrustedSilently ensures clause produces the specified fields | (none) |
-| `rule-entity-creation.ConfirmingTheNewKeyReplacesTheOldAndLogsIt.1` — Verify entity creation in rule ConfirmingTheNewKeyReplacesTheOldAndLogsIt ensures clause produces the specified fields | (none) |
+| `rule-entity-creation.AFirstKeyIsTrustedSilently.1` — Verify entity creation in rule AFirstKeyIsTrustedSilently ensures clause produces the specified fields | test/unit/hosts/key_trust_test.dart |
+| `rule-entity-creation.ConfirmingTheNewKeyReplacesTheOldAndLogsIt.1` — Verify entity creation in rule ConfirmingTheNewKeyReplacesTheOldAndLogsIt ensures clause produces the specified fields | integration_test/failures_test.dart, test/unit/hosts/key_trust_test.dart |
 
 ### rule_failure (11)
 
 | obligation | test |
 |---|---|
-| `rule-failure.ABlankPortIsTheDefault.1` — Verify rule ABlankPortIsTheDefault is rejected when requires clause fails | (none) |
-| `rule-failure.AChangedKeyStopsAndWarns.1` — Verify rule AChangedKeyStopsAndWarns is rejected when requires clause fails | (none) |
-| `rule-failure.AChangedKeyStopsAndWarns.2` — Verify rule AChangedKeyStopsAndWarns is rejected when requires clause fails | (none) |
-| `rule-failure.AFirstKeyIsTrustedSilently.1` — Verify rule AFirstKeyIsTrustedSilently is rejected when requires clause fails | (none) |
-| `rule-failure.AHostWithoutANameOrUserIsRefused.1` — Verify rule AHostWithoutANameOrUserIsRefused is rejected when requires clause fails | (none) |
-| `rule-failure.AKnownKeyIsAcceptedSilently.1` — Verify rule AKnownKeyIsAcceptedSilently is rejected when requires clause fails | (none) |
-| `rule-failure.APortOutsideTheRangeIsRefused.1` — Verify rule APortOutsideTheRangeIsRefused is rejected when requires clause fails | (none) |
-| `rule-failure.AddingAHostKeepsIt.1` — Verify rule AddingAHostKeepsIt is rejected when requires clause fails | (none) |
-| `rule-failure.AddingAHostKeepsIt.2` — Verify rule AddingAHostKeepsIt is rejected when requires clause fails | (none) |
-| `rule-failure.EditingAHostAtTheSameAddressKeepsItsKey.1` — Verify rule EditingAHostAtTheSameAddressKeepsItsKey is rejected when requires clause fails | (none) |
-| `rule-failure.EditingAHostToANewAddressForgetsItsKey.1` — Verify rule EditingAHostToANewAddressForgetsItsKey is rejected when requires clause fails | (none) |
+| `rule-failure.ABlankPortIsTheDefault.1` — Verify rule ABlankPortIsTheDefault is rejected when requires clause fails | test/unit/hosts/host_form_test.dart |
+| `rule-failure.AChangedKeyStopsAndWarns.1` — Verify rule AChangedKeyStopsAndWarns is rejected when requires clause fails | test/unit/hosts/key_trust_test.dart |
+| `rule-failure.AChangedKeyStopsAndWarns.2` — Verify rule AChangedKeyStopsAndWarns is rejected when requires clause fails | test/unit/hosts/key_trust_test.dart |
+| `rule-failure.AFirstKeyIsTrustedSilently.1` — Verify rule AFirstKeyIsTrustedSilently is rejected when requires clause fails | test/unit/hosts/key_trust_test.dart |
+| `rule-failure.AHostWithoutANameOrUserIsRefused.1` — Verify rule AHostWithoutANameOrUserIsRefused is rejected when requires clause fails | test/unit/hosts/host_form_test.dart |
+| `rule-failure.AKnownKeyIsAcceptedSilently.1` — Verify rule AKnownKeyIsAcceptedSilently is rejected when requires clause fails | test/unit/hosts/key_trust_test.dart |
+| `rule-failure.APortOutsideTheRangeIsRefused.1` — Verify rule APortOutsideTheRangeIsRefused is rejected when requires clause fails | test/unit/hosts/host_form_test.dart |
+| `rule-failure.AddingAHostKeepsIt.1` — Verify rule AddingAHostKeepsIt is rejected when requires clause fails | test/unit/hosts/host_form_test.dart, test/unit/hosts/host_list_test.dart |
+| `rule-failure.AddingAHostKeepsIt.2` — Verify rule AddingAHostKeepsIt is rejected when requires clause fails | test/unit/hosts/host_form_test.dart, test/unit/hosts/host_list_test.dart |
+| `rule-failure.EditingAHostAtTheSameAddressKeepsItsKey.1` — Verify rule EditingAHostAtTheSameAddressKeepsItsKey is rejected when requires clause fails | test/unit/hosts/host_list_test.dart |
+| `rule-failure.EditingAHostToANewAddressForgetsItsKey.1` — Verify rule EditingAHostToANewAddressForgetsItsKey is rejected when requires clause fails | test/unit/hosts/host_list_test.dart |
 
 ### rule_success (15)
 
 | obligation | test |
 |---|---|
-| `rule-success.ABlankPortIsTheDefault` — Verify rule ABlankPortIsTheDefault succeeds when all preconditions are met | (none) |
-| `rule-success.AChangedKeyStopsAndWarns` — Verify rule AChangedKeyStopsAndWarns succeeds when all preconditions are met | (none) |
-| `rule-success.AFirstKeyIsTrustedSilently` — Verify rule AFirstKeyIsTrustedSilently succeeds when all preconditions are met | (none) |
-| `rule-success.AHostWithoutANameOrUserIsRefused` — Verify rule AHostWithoutANameOrUserIsRefused succeeds when all preconditions are met | (none) |
-| `rule-success.AKnownKeyIsAcceptedSilently` — Verify rule AKnownKeyIsAcceptedSilently succeeds when all preconditions are met | (none) |
-| `rule-success.APortOutsideTheRangeIsRefused` — Verify rule APortOutsideTheRangeIsRefused succeeds when all preconditions are met | (none) |
-| `rule-success.AddingAHostKeepsIt` — Verify rule AddingAHostKeepsIt succeeds when all preconditions are met | (none) |
-| `rule-success.ConfirmingTheNewKeyReplacesTheOldAndLogsIt` — Verify rule ConfirmingTheNewKeyReplacesTheOldAndLogsIt succeeds when all preconditions are met | (none) |
-| `rule-success.EditingAHostAtTheSameAddressKeepsItsKey` — Verify rule EditingAHostAtTheSameAddressKeepsItsKey succeeds when all preconditions are met | (none) |
-| `rule-success.EditingAHostToANewAddressForgetsItsKey` — Verify rule EditingAHostToANewAddressForgetsItsKey succeeds when all preconditions are met | (none) |
-| `rule-success.NamesAreTrimmed` — Verify rule NamesAreTrimmed succeeds when all preconditions are met | (none) |
-| `rule-success.RejectingAKeyEndsTheConnection` — Verify rule RejectingAKeyEndsTheConnection succeeds when all preconditions are met | (none) |
-| `rule-success.RemovingAHostForgetsItAndItsKey` — Verify rule RemovingAHostForgetsItAndItsKey succeeds when all preconditions are met | (none) |
-| `rule-success.TheHostListSurvivesARestart` — Verify rule TheHostListSurvivesARestart succeeds when all preconditions are met | (none) |
-| `rule-success.TrustingTheNewKeyAsksToConfirm` — Verify rule TrustingTheNewKeyAsksToConfirm succeeds when all preconditions are met | (none) |
+| `rule-success.ABlankPortIsTheDefault` — Verify rule ABlankPortIsTheDefault succeeds when all preconditions are met | test/unit/hosts/host_form_test.dart |
+| `rule-success.AChangedKeyStopsAndWarns` — Verify rule AChangedKeyStopsAndWarns succeeds when all preconditions are met | integration_test/failures_test.dart, test/unit/hosts/key_trust_test.dart, test/widget/screens_test.dart |
+| `rule-success.AFirstKeyIsTrustedSilently` — Verify rule AFirstKeyIsTrustedSilently succeeds when all preconditions are met | test/unit/hosts/key_trust_test.dart |
+| `rule-success.AHostWithoutANameOrUserIsRefused` — Verify rule AHostWithoutANameOrUserIsRefused succeeds when all preconditions are met | test/unit/hosts/host_form_test.dart |
+| `rule-success.AKnownKeyIsAcceptedSilently` — Verify rule AKnownKeyIsAcceptedSilently succeeds when all preconditions are met | test/unit/hosts/key_trust_test.dart |
+| `rule-success.APortOutsideTheRangeIsRefused` — Verify rule APortOutsideTheRangeIsRefused succeeds when all preconditions are met | test/unit/hosts/host_form_test.dart |
+| `rule-success.AddingAHostKeepsIt` — Verify rule AddingAHostKeepsIt succeeds when all preconditions are met | test/unit/hosts/host_form_test.dart, test/unit/hosts/host_list_test.dart |
+| `rule-success.ConfirmingTheNewKeyReplacesTheOldAndLogsIt` — Verify rule ConfirmingTheNewKeyReplacesTheOldAndLogsIt succeeds when all preconditions are met | integration_test/failures_test.dart, test/unit/hosts/key_trust_test.dart |
+| `rule-success.EditingAHostAtTheSameAddressKeepsItsKey` — Verify rule EditingAHostAtTheSameAddressKeepsItsKey succeeds when all preconditions are met | test/unit/hosts/host_list_test.dart |
+| `rule-success.EditingAHostToANewAddressForgetsItsKey` — Verify rule EditingAHostToANewAddressForgetsItsKey succeeds when all preconditions are met | test/unit/hosts/host_list_test.dart |
+| `rule-success.NamesAreTrimmed` — Verify rule NamesAreTrimmed succeeds when all preconditions are met | test/unit/hosts/host_form_test.dart |
+| `rule-success.RejectingAKeyEndsTheConnection` — Verify rule RejectingAKeyEndsTheConnection succeeds when all preconditions are met | integration_test/failures_test.dart, test/unit/hosts/key_trust_test.dart |
+| `rule-success.RemovingAHostForgetsItAndItsKey` — Verify rule RemovingAHostForgetsItAndItsKey succeeds when all preconditions are met | test/unit/hosts/host_list_test.dart |
+| `rule-success.TheHostListSurvivesARestart` — Verify rule TheHostListSurvivesARestart succeeds when all preconditions are met | test/unit/hosts/host_list_test.dart |
+| `rule-success.TrustingTheNewKeyAsksToConfirm` — Verify rule TrustingTheNewKeyAsksToConfirm succeeds when all preconditions are met | test/unit/hosts/key_trust_test.dart |
 
 ### surface_actor (2)
 
 | obligation | test |
 |---|---|
-| `surface-actor.TheHostList` — Verify surface TheHostList is accessible only to the specified actor | (none) |
-| `surface-actor.TheKeyQuestion` — Verify surface TheKeyQuestion is accessible only to the specified actor | (none) |
+| `surface-actor.TheHostList` — Verify surface TheHostList is accessible only to the specified actor | test/unit/hosts/host_list_test.dart, integration_test/sessions_test.dart |
+| `surface-actor.TheKeyQuestion` — Verify surface TheKeyQuestion is accessible only to the specified actor | test/unit/hosts/key_trust_test.dart, integration_test/failures_test.dart |
 
 ### surface_exposure (1)
 
 | obligation | test |
 |---|---|
-| `surface-exposure.TheHostList` — Verify each exposed item on TheHostList is accessible | (none) |
+| `surface-exposure.TheHostList` — Verify each exposed item on TheHostList is accessible | test/unit/hosts/host_list_test.dart, integration_test/sessions_test.dart |
 
 ### surface_provides (2)
 
 | obligation | test |
 |---|---|
-| `surface-provides.TheHostList` — Verify provided operations on TheHostList appear/hide based on when conditions | (none) |
-| `surface-provides.TheKeyQuestion` — Verify provided operations on TheKeyQuestion appear/hide based on when conditions | (none) |
+| `surface-provides.TheHostList` — Verify provided operations on TheHostList appear/hide based on when conditions | test/unit/hosts/host_list_test.dart, integration_test/sessions_test.dart |
+| `surface-provides.TheKeyQuestion` — Verify provided operations on TheKeyQuestion appear/hide based on when conditions | test/unit/hosts/key_trust_test.dart, integration_test/failures_test.dart |
 
 ## sessions.allium (92)
 
@@ -269,262 +269,268 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 
 | obligation | test |
 |---|---|
-| `config-default.commands_offered` — Verify config parameter commands_offered has its declared default | (none) |
+| `config-default.commands_offered` — Verify config parameter commands_offered has its declared default | test/unit/sessions/session_shelf_test.dart |
 
 ### entity_fields (4)
 
 | obligation | test |
 |---|---|
-| `entity-fields.Attachment` — Verify all declared fields on Attachment are present with correct types | (none) |
-| `entity-fields.RemcodeSession` — Verify all declared fields on RemcodeSession are present with correct types | (none) |
-| `entity-fields.TmuxSession` — Verify all declared fields on TmuxSession are present with correct types | (none) |
-| `entity-fields.TmuxSessionsOnHost` — Verify all declared fields on TmuxSessionsOnHost are present with correct types | (none) |
+| `entity-fields.Attachment` — Verify all declared fields on Attachment are present with correct types | test/unit/sessions/attachment_test.dart |
+| `entity-fields.RemcodeSession` — Verify all declared fields on RemcodeSession are present with correct types | test/unit/sessions/session_shelf_test.dart |
+| `entity-fields.TmuxSession` — Verify all declared fields on TmuxSession are present with correct types | test/unit/sessions/tmux_listing_test.dart |
+| `entity-fields.TmuxSessionsOnHost` — Verify all declared fields on TmuxSessionsOnHost are present with correct types | test/unit/sessions/add_session_test.dart |
 
 ### entity_optional (3)
 
 | obligation | test |
 |---|---|
-| `entity-optional.RemcodeSession.last_connected` — Verify optional field RemcodeSession.last_connected accepts null and non-null values | (none) |
-| `entity-optional.TmuxSession.last_activity` — Verify optional field TmuxSession.last_activity accepts null and non-null values | (none) |
-| `entity-optional.TmuxSessionsOnHost.problem` — Verify optional field TmuxSessionsOnHost.problem accepts null and non-null values | (none) |
+| `entity-optional.RemcodeSession.last_connected` — Verify optional field RemcodeSession.last_connected accepts null and non-null values | test/unit/sessions/session_shelf_test.dart |
+| `entity-optional.TmuxSession.last_activity` — Verify optional field TmuxSession.last_activity accepts null and non-null values | test/unit/sessions/tmux_listing_test.dart |
+| `entity-optional.TmuxSessionsOnHost.problem` — Verify optional field TmuxSessionsOnHost.problem accepts null and non-null values | test/unit/sessions/add_session_test.dart |
 
 ### invariant (6)
 
 | obligation | test |
 |---|---|
-| `invariant.ARemcodeSessionNameIsAlsoAValidTmuxName` — Verify invariant ARemcodeSessionNameIsAlsoAValidTmuxName holds after every state-changing rule that touches constrained entities | (none) |
-| `invariant.ASessionEndsOnlyWhenTheOwnerConfirmsEndingIt` — Verify invariant ASessionEndsOnlyWhenTheOwnerConfirmsEndingIt holds after every state-changing rule that touches constrained entities | (none) |
-| `invariant.RemcodeSessionNamesAreUniquePerHost` — Verify invariant RemcodeSessionNamesAreUniquePerHost holds after every state-changing rule that touches constrained entities | (none) |
-| `invariant.RunningTmuxSessionsAreMostRecentFirst` — Verify invariant RunningTmuxSessionsAreMostRecentFirst holds after every state-changing rule that touches constrained entities | (none) |
-| `invariant.TheSessionListIsMostRecentFirst` — Verify invariant TheSessionListIsMostRecentFirst holds after every state-changing rule that touches constrained entities | (none) |
-| `invariant.TheTmuxServerAndWindowsAreNeverEnded` — Verify invariant TheTmuxServerAndWindowsAreNeverEnded holds after every state-changing rule that touches constrained entities | (none) |
+| `invariant.ARemcodeSessionNameIsAlsoAValidTmuxName` — Verify invariant ARemcodeSessionNameIsAlsoAValidTmuxName holds after every state-changing rule that touches constrained entities | test/unit/sessions/session_values_test.dart |
+| `invariant.ASessionEndsOnlyWhenTheOwnerConfirmsEndingIt` — Verify invariant ASessionEndsOnlyWhenTheOwnerConfirmsEndingIt holds after every state-changing rule that touches constrained entities | integration_test/sessions_test.dart, test/unit/sessions/session_actions_test.dart, test/unit/sessions/tmux_command_test.dart |
+| `invariant.RemcodeSessionNamesAreUniquePerHost` — Verify invariant RemcodeSessionNamesAreUniquePerHost holds after every state-changing rule that touches constrained entities | test/unit/sessions/session_shelf_test.dart |
+| `invariant.RunningTmuxSessionsAreMostRecentFirst` — Verify invariant RunningTmuxSessionsAreMostRecentFirst holds after every state-changing rule that touches constrained entities | test/unit/sessions/tmux_listing_test.dart |
+| `invariant.TheSessionListIsMostRecentFirst` — Verify invariant TheSessionListIsMostRecentFirst holds after every state-changing rule that touches constrained entities | test/unit/sessions/session_shelf_test.dart |
+| `invariant.TheTmuxServerAndWindowsAreNeverEnded` — Verify invariant TheTmuxServerAndWindowsAreNeverEnded holds after every state-changing rule that touches constrained entities | test/unit/sessions/tmux_command_test.dart |
 
 ### rule_entity_creation (2)
 
 | obligation | test |
 |---|---|
-| `rule-entity-creation.AttachingOpensATmuxClientInAPty.1` — Verify entity creation in rule AttachingOpensATmuxClientInAPty ensures clause produces the specified fields | (none) |
-| `rule-entity-creation.PickingAHostShowsItsRunningTmuxSessions.1` — Verify entity creation in rule PickingAHostShowsItsRunningTmuxSessions ensures clause produces the specified fields | (none) |
+| `rule-entity-creation.AttachingOpensATmuxClientInAPty.1` — Verify entity creation in rule AttachingOpensATmuxClientInAPty ensures clause produces the specified fields | test/unit/sessions/open_session_test.dart |
+| `rule-entity-creation.PickingAHostShowsItsRunningTmuxSessions.1` — Verify entity creation in rule PickingAHostShowsItsRunningTmuxSessions ensures clause produces the specified fields | test/unit/sessions/add_session_test.dart |
 
 ### rule_failure (28)
 
 | obligation | test |
 |---|---|
-| `rule-failure.AChangedCommandWaitsForTheNextSetUp.1` — Verify rule AChangedCommandWaitsForTheNextSetUp is rejected when requires clause fails | (none) |
-| `rule-failure.ADroppedLinkDetaches.1` — Verify rule ADroppedLinkDetaches is rejected when requires clause fails | (none) |
-| `rule-failure.ADroppedLinkDetaches.2` — Verify rule ADroppedLinkDetaches is rejected when requires clause fails | (none) |
-| `rule-failure.AFolderStartingWithATildeIsTheHostsHome.1` — Verify rule AFolderStartingWithATildeIsTheHostsHome is rejected when requires clause fails | (none) |
-| `rule-failure.AMissingCommandIsTheShellsToReport.1` — Verify rule AMissingCommandIsTheShellsToReport is rejected when requires clause fails | (none) |
-| `rule-failure.AMissingFolderStopsTheSetUp.1` — Verify rule AMissingFolderStopsTheSetUp is rejected when requires clause fails | (none) |
-| `rule-failure.AMissingFolderStopsTheSetUp.2` — Verify rule AMissingFolderStopsTheSetUp is rejected when requires clause fails | (none) |
-| `rule-failure.AMissingTmuxSessionIsSetUpFirst.1` — Verify rule AMissingTmuxSessionIsSetUpFirst is rejected when requires clause fails | (none) |
-| `rule-failure.AMissingTmuxSessionIsSetUpFirst.2` — Verify rule AMissingTmuxSessionIsSetUpFirst is rejected when requires clause fails | (none) |
-| `rule-failure.ARemadeLinkReattaches.1` — Verify rule ARemadeLinkReattaches is rejected when requires clause fails | (none) |
-| `rule-failure.ARemadeLinkReattaches.2` — Verify rule ARemadeLinkReattaches is rejected when requires clause fails | (none) |
-| `rule-failure.ARemadeLinkReattaches.3` — Verify rule ARemadeLinkReattaches is rejected when requires clause fails | (none) |
-| `rule-failure.ASessionEndingOnTheHostIsSaid.1` — Verify rule ASessionEndingOnTheHostIsSaid is rejected when requires clause fails | (none) |
-| `rule-failure.ASessionEndingOnTheHostIsSaid.2` — Verify rule ASessionEndingOnTheHostIsSaid is rejected when requires clause fails | (none) |
-| `rule-failure.AddingARemcodeSessionSavesAndOpensIt.1` — Verify rule AddingARemcodeSessionSavesAndOpensIt is rejected when requires clause fails | (none) |
-| `rule-failure.AnEmptyAppPointsAtTheButton.1` — Verify rule AnEmptyAppPointsAtTheButton is rejected when requires clause fails | (none) |
-| `rule-failure.AnExistingTmuxSessionIsJoinedAsItIs.1` — Verify rule AnExistingTmuxSessionIsJoinedAsItIs is rejected when requires clause fails | (none) |
-| `rule-failure.AttachingOpensATmuxClientInAPty.1` — Verify rule AttachingOpensATmuxClientInAPty is rejected when requires clause fails | (none) |
-| `rule-failure.ChoosingAnotherSessionSwitchesToIt.1` — Verify rule ChoosingAnotherSessionSwitchesToIt is rejected when requires clause fails | (none) |
-| `rule-failure.DeletingASessionCanEndItsTmuxSessionToo.1` — Verify rule DeletingASessionCanEndItsTmuxSessionToo is rejected when requires clause fails | (none) |
-| `rule-failure.DeletingASessionKeepsItsTmuxSessionByDefault.1` — Verify rule DeletingASessionKeepsItsTmuxSessionByDefault is rejected when requires clause fails | (none) |
-| `rule-failure.DetachingLeavesTheSessionRunning.1` — Verify rule DetachingLeavesTheSessionRunning is rejected when requires clause fails | (none) |
-| `rule-failure.EditingASessionChangesOnlyThePhonesEntry.1` — Verify rule EditingASessionChangesOnlyThePhonesEntry is rejected when requires clause fails | (none) |
-| `rule-failure.NoTmuxIsAProblem.1` — Verify rule NoTmuxIsAProblem is rejected when requires clause fails | (none) |
-| `rule-failure.NoTmuxOnTheHostStopsTheOpening.1` — Verify rule NoTmuxOnTheHostStopsTheOpening is rejected when requires clause fails | (none) |
-| `rule-failure.NoTmuxServerIsAnEmptyList.1` — Verify rule NoTmuxServerIsAnEmptyList is rejected when requires clause fails | (none) |
-| `rule-failure.TheFingerprintReturnsToTheLastSession.1` — Verify rule TheFingerprintReturnsToTheLastSession is rejected when requires clause fails | (none) |
-| `rule-failure.TheFirstScreenMeansAttached.1` — Verify rule TheFirstScreenMeansAttached is rejected when requires clause fails | (none) |
+| `rule-failure.AChangedCommandWaitsForTheNextSetUp.1` — Verify rule AChangedCommandWaitsForTheNextSetUp is rejected when requires clause fails | test/unit/sessions/session_actions_test.dart |
+| `rule-failure.ADroppedLinkDetaches.1` — Verify rule ADroppedLinkDetaches is rejected when requires clause fails | test/unit/sessions/attachment_test.dart |
+| `rule-failure.ADroppedLinkDetaches.2` — Verify rule ADroppedLinkDetaches is rejected when requires clause fails | test/unit/sessions/attachment_test.dart |
+| `rule-failure.AFolderStartingWithATildeIsTheHostsHome.1` — Verify rule AFolderStartingWithATildeIsTheHostsHome is rejected when requires clause fails | test/unit/sessions/session_values_test.dart |
+| `rule-failure.AMissingCommandIsTheShellsToReport.1` — Verify rule AMissingCommandIsTheShellsToReport is rejected when requires clause fails | test/unit/sessions/open_session_test.dart |
+| `rule-failure.AMissingFolderStopsTheSetUp.1` — Verify rule AMissingFolderStopsTheSetUp is rejected when requires clause fails | test/unit/sessions/open_session_test.dart |
+| `rule-failure.AMissingFolderStopsTheSetUp.2` — Verify rule AMissingFolderStopsTheSetUp is rejected when requires clause fails | test/unit/sessions/open_session_test.dart |
+| `rule-failure.AMissingTmuxSessionIsSetUpFirst.1` — Verify rule AMissingTmuxSessionIsSetUpFirst is rejected when requires clause fails | test/unit/sessions/open_session_test.dart |
+| `rule-failure.AMissingTmuxSessionIsSetUpFirst.2` — Verify rule AMissingTmuxSessionIsSetUpFirst is rejected when requires clause fails | test/unit/sessions/open_session_test.dart |
+| `rule-failure.ARemadeLinkReattaches.1` — Verify rule ARemadeLinkReattaches is rejected when requires clause fails | test/unit/sessions/attachment_test.dart |
+| `rule-failure.ARemadeLinkReattaches.2` — Verify rule ARemadeLinkReattaches is rejected when requires clause fails | test/unit/sessions/attachment_test.dart |
+| `rule-failure.ARemadeLinkReattaches.3` — Verify rule ARemadeLinkReattaches is rejected when requires clause fails | test/unit/sessions/attachment_test.dart |
+| `rule-failure.ASessionEndingOnTheHostIsSaid.1` — Verify rule ASessionEndingOnTheHostIsSaid is rejected when requires clause fails | test/unit/sessions/attachment_test.dart |
+| `rule-failure.ASessionEndingOnTheHostIsSaid.2` — Verify rule ASessionEndingOnTheHostIsSaid is rejected when requires clause fails | test/unit/sessions/attachment_test.dart |
+| `rule-failure.AddingARemcodeSessionSavesAndOpensIt.1` — Verify rule AddingARemcodeSessionSavesAndOpensIt is rejected when requires clause fails | test/unit/sessions/add_session_test.dart |
+| `rule-failure.AnEmptyAppPointsAtTheButton.1` — Verify rule AnEmptyAppPointsAtTheButton is rejected when requires clause fails | test/unit/connection/open_app_test.dart, test/widget/screens_test.dart |
+| `rule-failure.AnExistingTmuxSessionIsJoinedAsItIs.1` — Verify rule AnExistingTmuxSessionIsJoinedAsItIs is rejected when requires clause fails | test/unit/sessions/open_session_test.dart |
+| `rule-failure.AttachingOpensATmuxClientInAPty.1` — Verify rule AttachingOpensATmuxClientInAPty is rejected when requires clause fails | test/unit/sessions/open_session_test.dart |
+| `rule-failure.ChoosingAnotherSessionSwitchesToIt.1` — Verify rule ChoosingAnotherSessionSwitchesToIt is rejected when requires clause fails | test/unit/sessions/session_switcher_test.dart |
+| `rule-failure.DeletingASessionCanEndItsTmuxSessionToo.1` — Verify rule DeletingASessionCanEndItsTmuxSessionToo is rejected when requires clause fails | test/unit/sessions/session_actions_test.dart |
+| `rule-failure.DeletingASessionKeepsItsTmuxSessionByDefault.1` — Verify rule DeletingASessionKeepsItsTmuxSessionByDefault is rejected when requires clause fails | test/unit/sessions/session_actions_test.dart |
+| `rule-failure.DetachingLeavesTheSessionRunning.1` — Verify rule DetachingLeavesTheSessionRunning is rejected when requires clause fails | test/unit/sessions/attachment_test.dart |
+| `rule-failure.EditingASessionChangesOnlyThePhonesEntry.1` — Verify rule EditingASessionChangesOnlyThePhonesEntry is rejected when requires clause fails | test/unit/sessions/session_actions_test.dart, test/unit/sessions/session_shelf_test.dart |
+| `rule-failure.NoTmuxIsAProblem.1` — Verify rule NoTmuxIsAProblem is rejected when requires clause fails | test/unit/sessions/tmux_listing_test.dart |
+| `rule-failure.NoTmuxOnTheHostStopsTheOpening.1` — Verify rule NoTmuxOnTheHostStopsTheOpening is rejected when requires clause fails | test/unit/sessions/open_session_test.dart |
+| `rule-failure.NoTmuxServerIsAnEmptyList.1` — Verify rule NoTmuxServerIsAnEmptyList is rejected when requires clause fails | test/unit/sessions/tmux_listing_test.dart |
+| `rule-failure.TheFingerprintReturnsToTheLastSession.1` — Verify rule TheFingerprintReturnsToTheLastSession is rejected when requires clause fails | test/unit/connection/open_app_test.dart |
+| `rule-failure.TheFirstScreenMeansAttached.1` — Verify rule TheFirstScreenMeansAttached is rejected when requires clause fails | test/unit/sessions/attachment_test.dart |
 
 ### rule_success (37)
 
 | obligation | test |
 |---|---|
-| `rule-success.AChangedCommandWaitsForTheNextSetUp` — Verify rule AChangedCommandWaitsForTheNextSetUp succeeds when all preconditions are met | (none) |
-| `rule-success.ADroppedLinkDetaches` — Verify rule ADroppedLinkDetaches succeeds when all preconditions are met | (none) |
-| `rule-success.AFolderStartingWithATildeIsTheHostsHome` — Verify rule AFolderStartingWithATildeIsTheHostsHome succeeds when all preconditions are met | (none) |
-| `rule-success.AMissingCommandIsTheShellsToReport` — Verify rule AMissingCommandIsTheShellsToReport succeeds when all preconditions are met | (none) |
-| `rule-success.AMissingFolderStopsTheSetUp` — Verify rule AMissingFolderStopsTheSetUp succeeds when all preconditions are met | (none) |
-| `rule-success.AMissingTmuxSessionIsSetUpFirst` — Verify rule AMissingTmuxSessionIsSetUpFirst succeeds when all preconditions are met | (none) |
-| `rule-success.APickedRunningSessionFillsInItsCommandAndFolder` — Verify rule APickedRunningSessionFillsInItsCommandAndFolder succeeds when all preconditions are met | (none) |
-| `rule-success.ARemadeLinkReattaches` — Verify rule ARemadeLinkReattaches succeeds when all preconditions are met | (none) |
-| `rule-success.ARunningSessionAlreadyAddedIsMarked` — Verify rule ARunningSessionAlreadyAddedIsMarked succeeds when all preconditions are met | (none) |
-| `rule-success.ASessionEndingOnTheHostIsSaid` — Verify rule ASessionEndingOnTheHostIsSaid succeeds when all preconditions are met | (none) |
-| `rule-success.AddingARemcodeSessionSavesAndOpensIt` — Verify rule AddingARemcodeSessionSavesAndOpensIt succeeds when all preconditions are met | (none) |
-| `rule-success.AddingASessionPicksAHost` — Verify rule AddingASessionPicksAHost succeeds when all preconditions are met | (none) |
-| `rule-success.AnEmptyAppPointsAtTheButton` — Verify rule AnEmptyAppPointsAtTheButton succeeds when all preconditions are met | (none) |
-| `rule-success.AnExistingTmuxSessionIsJoinedAsItIs` — Verify rule AnExistingTmuxSessionIsJoinedAsItIs succeeds when all preconditions are met | (none) |
-| `rule-success.AttachingOpensATmuxClientInAPty` — Verify rule AttachingOpensATmuxClientInAPty succeeds when all preconditions are met | (none) |
-| `rule-success.ChoosingAnotherSessionSwitchesToIt` — Verify rule ChoosingAnotherSessionSwitchesToIt succeeds when all preconditions are met | (none) |
-| `rule-success.ConfirmingEndsTheTmuxSession` — Verify rule ConfirmingEndsTheTmuxSession succeeds when all preconditions are met | (none) |
-| `rule-success.DeletingAHostDeletesItsSessions` — Verify rule DeletingAHostDeletesItsSessions succeeds when all preconditions are met | (none) |
-| `rule-success.DeletingASessionCanEndItsTmuxSessionToo` — Verify rule DeletingASessionCanEndItsTmuxSessionToo succeeds when all preconditions are met | (none) |
-| `rule-success.DeletingASessionKeepsItsTmuxSessionByDefault` — Verify rule DeletingASessionKeepsItsTmuxSessionByDefault succeeds when all preconditions are met | (none) |
-| `rule-success.DetachingLeavesTheSessionRunning` — Verify rule DetachingLeavesTheSessionRunning succeeds when all preconditions are met | (none) |
-| `rule-success.EditingASessionChangesOnlyThePhonesEntry` — Verify rule EditingASessionChangesOnlyThePhonesEntry succeeds when all preconditions are met | (none) |
-| `rule-success.EndingAlwaysAsksFirst` — Verify rule EndingAlwaysAsksFirst succeeds when all preconditions are met | (none) |
-| `rule-success.EndingFromTheListKeepsThePhonesEntry` — Verify rule EndingFromTheListKeepsThePhonesEntry succeeds when all preconditions are met | (none) |
-| `rule-success.GettingIntoASessionRecordsWhen` — Verify rule GettingIntoASessionRecordsWhen succeeds when all preconditions are met | (none) |
-| `rule-success.NewHostAddsTheHostThenAndThere` — Verify rule NewHostAddsTheHostThenAndThere succeeds when all preconditions are met | (none) |
-| `rule-success.NoTmuxIsAProblem` — Verify rule NoTmuxIsAProblem succeeds when all preconditions are met | (none) |
-| `rule-success.NoTmuxOnTheHostStopsTheOpening` — Verify rule NoTmuxOnTheHostStopsTheOpening succeeds when all preconditions are met | (none) |
-| `rule-success.NoTmuxServerIsAnEmptyList` — Verify rule NoTmuxServerIsAnEmptyList succeeds when all preconditions are met | (none) |
-| `rule-success.OpeningARemcodeSessionAttachesToIt` — Verify rule OpeningARemcodeSessionAttachesToIt succeeds when all preconditions are met | (none) |
-| `rule-success.PickingAHostShowsItsRunningTmuxSessions` — Verify rule PickingAHostShowsItsRunningTmuxSessions succeeds when all preconditions are met | (none) |
-| `rule-success.RefreshingReadsThemAgain` — Verify rule RefreshingReadsThemAgain succeeds when all preconditions are met | (none) |
-| `rule-success.TheButtonShowsEverySessionAndAddNew` — Verify rule TheButtonShowsEverySessionAndAddNew succeeds when all preconditions are met | (none) |
-| `rule-success.TheFingerprintReturnsToTheLastSession` — Verify rule TheFingerprintReturnsToTheLastSession succeeds when all preconditions are met | (none) |
-| `rule-success.TheFirstScreenMeansAttached` — Verify rule TheFirstScreenMeansAttached succeeds when all preconditions are met | (none) |
-| `rule-success.ThePtyStartsAtTheLaidOutSize` — Verify rule ThePtyStartsAtTheLaidOutSize succeeds when all preconditions are met | (none) |
-| `rule-success.TmuxIsLookedForWhereItIsUsuallyInstalled` — Verify rule TmuxIsLookedForWhereItIsUsuallyInstalled succeeds when all preconditions are met | (none) |
+| `rule-success.AChangedCommandWaitsForTheNextSetUp` — Verify rule AChangedCommandWaitsForTheNextSetUp succeeds when all preconditions are met | test/unit/sessions/session_actions_test.dart |
+| `rule-success.ADroppedLinkDetaches` — Verify rule ADroppedLinkDetaches succeeds when all preconditions are met | test/unit/sessions/attachment_test.dart |
+| `rule-success.AFolderStartingWithATildeIsTheHostsHome` — Verify rule AFolderStartingWithATildeIsTheHostsHome succeeds when all preconditions are met | test/unit/sessions/session_values_test.dart |
+| `rule-success.AMissingCommandIsTheShellsToReport` — Verify rule AMissingCommandIsTheShellsToReport succeeds when all preconditions are met | integration_test/sessions_test.dart, test/unit/sessions/open_session_test.dart |
+| `rule-success.AMissingFolderStopsTheSetUp` — Verify rule AMissingFolderStopsTheSetUp succeeds when all preconditions are met | integration_test/sessions_test.dart, test/unit/sessions/open_session_test.dart |
+| `rule-success.AMissingTmuxSessionIsSetUpFirst` — Verify rule AMissingTmuxSessionIsSetUpFirst succeeds when all preconditions are met | test/unit/sessions/open_session_test.dart |
+| `rule-success.APickedRunningSessionFillsInItsCommandAndFolder` — Verify rule APickedRunningSessionFillsInItsCommandAndFolder succeeds when all preconditions are met | integration_test/sessions_test.dart, test/unit/sessions/add_session_test.dart |
+| `rule-success.ARemadeLinkReattaches` — Verify rule ARemadeLinkReattaches succeeds when all preconditions are met | test/unit/sessions/attachment_test.dart |
+| `rule-success.ARunningSessionAlreadyAddedIsMarked` — Verify rule ARunningSessionAlreadyAddedIsMarked succeeds when all preconditions are met | test/unit/sessions/add_session_test.dart |
+| `rule-success.ASessionEndingOnTheHostIsSaid` — Verify rule ASessionEndingOnTheHostIsSaid succeeds when all preconditions are met | test/unit/sessions/attachment_test.dart |
+| `rule-success.AddingARemcodeSessionSavesAndOpensIt` — Verify rule AddingARemcodeSessionSavesAndOpensIt succeeds when all preconditions are met | test/unit/sessions/add_session_test.dart |
+| `rule-success.AddingASessionPicksAHost` — Verify rule AddingASessionPicksAHost succeeds when all preconditions are met | test/unit/sessions/add_session_test.dart |
+| `rule-success.AnEmptyAppPointsAtTheButton` — Verify rule AnEmptyAppPointsAtTheButton succeeds when all preconditions are met | integration_test/first_run_test.dart, test/unit/connection/open_app_test.dart, test/widget/screens_test.dart |
+| `rule-success.AnExistingTmuxSessionIsJoinedAsItIs` — Verify rule AnExistingTmuxSessionIsJoinedAsItIs succeeds when all preconditions are met | test/unit/sessions/open_session_test.dart |
+| `rule-success.AttachingOpensATmuxClientInAPty` — Verify rule AttachingOpensATmuxClientInAPty succeeds when all preconditions are met | test/unit/sessions/open_session_test.dart |
+| `rule-success.ChoosingAnotherSessionSwitchesToIt` — Verify rule ChoosingAnotherSessionSwitchesToIt succeeds when all preconditions are met | test/unit/sessions/session_switcher_test.dart |
+| `rule-success.ConfirmingEndsTheTmuxSession` — Verify rule ConfirmingEndsTheTmuxSession succeeds when all preconditions are met | test/unit/sessions/session_actions_test.dart |
+| `rule-success.DeletingAHostDeletesItsSessions` — Verify rule DeletingAHostDeletesItsSessions succeeds when all preconditions are met | integration_test/sessions_test.dart, test/unit/sessions/session_actions_test.dart |
+| `rule-success.DeletingASessionCanEndItsTmuxSessionToo` — Verify rule DeletingASessionCanEndItsTmuxSessionToo succeeds when all preconditions are met | integration_test/sessions_test.dart, test/unit/sessions/session_actions_test.dart |
+| `rule-success.DeletingASessionKeepsItsTmuxSessionByDefault` — Verify rule DeletingASessionKeepsItsTmuxSessionByDefault succeeds when all preconditions are met | integration_test/sessions_test.dart, test/unit/sessions/session_actions_test.dart, test/unit/sessions/session_shelf_test.dart |
+| `rule-success.DetachingLeavesTheSessionRunning` — Verify rule DetachingLeavesTheSessionRunning succeeds when all preconditions are met | test/unit/sessions/attachment_test.dart |
+| `rule-success.EditingASessionChangesOnlyThePhonesEntry` — Verify rule EditingASessionChangesOnlyThePhonesEntry succeeds when all preconditions are met | test/unit/sessions/session_actions_test.dart, test/unit/sessions/session_shelf_test.dart |
+| `rule-success.EndingAlwaysAsksFirst` — Verify rule EndingAlwaysAsksFirst succeeds when all preconditions are met | test/unit/sessions/session_actions_test.dart, test/widget/screens_test.dart |
+| `rule-success.EndingFromTheListKeepsThePhonesEntry` — Verify rule EndingFromTheListKeepsThePhonesEntry succeeds when all preconditions are met | integration_test/sessions_test.dart, test/unit/sessions/session_actions_test.dart |
+| `rule-success.GettingIntoASessionRecordsWhen` — Verify rule GettingIntoASessionRecordsWhen succeeds when all preconditions are met | test/unit/sessions/open_session_test.dart, test/unit/sessions/session_shelf_test.dart |
+| `rule-success.NewHostAddsTheHostThenAndThere` — Verify rule NewHostAddsTheHostThenAndThere succeeds when all preconditions are met | test/unit/sessions/add_session_test.dart |
+| `rule-success.NoTmuxIsAProblem` — Verify rule NoTmuxIsAProblem succeeds when all preconditions are met | test/unit/sessions/tmux_listing_test.dart |
+| `rule-success.NoTmuxOnTheHostStopsTheOpening` — Verify rule NoTmuxOnTheHostStopsTheOpening succeeds when all preconditions are met | integration_test/sessions_test.dart, test/unit/sessions/open_session_test.dart |
+| `rule-success.NoTmuxServerIsAnEmptyList` — Verify rule NoTmuxServerIsAnEmptyList succeeds when all preconditions are met | test/unit/sessions/tmux_listing_test.dart |
+| `rule-success.OpeningARemcodeSessionAttachesToIt` — Verify rule OpeningARemcodeSessionAttachesToIt succeeds when all preconditions are met | test/unit/sessions/open_session_test.dart |
+| `rule-success.PickingAHostShowsItsRunningTmuxSessions` — Verify rule PickingAHostShowsItsRunningTmuxSessions succeeds when all preconditions are met | test/unit/sessions/add_session_test.dart |
+| `rule-success.RefreshingReadsThemAgain` — Verify rule RefreshingReadsThemAgain succeeds when all preconditions are met | test/unit/sessions/add_session_test.dart |
+| `rule-success.TheButtonShowsEverySessionAndAddNew` — Verify rule TheButtonShowsEverySessionAndAddNew succeeds when all preconditions are met | test/unit/sessions/session_switcher_test.dart, test/widget/screens_test.dart |
+| `rule-success.TheFingerprintReturnsToTheLastSession` — Verify rule TheFingerprintReturnsToTheLastSession succeeds when all preconditions are met | integration_test/first_run_test.dart, test/unit/connection/open_app_test.dart |
+| `rule-success.TheFirstScreenMeansAttached` — Verify rule TheFirstScreenMeansAttached succeeds when all preconditions are met | test/unit/sessions/attachment_test.dart |
+| `rule-success.ThePtyStartsAtTheLaidOutSize` — Verify rule ThePtyStartsAtTheLaidOutSize succeeds when all preconditions are met | test/unit/sessions/open_session_test.dart |
+| `rule-success.TmuxIsLookedForWhereItIsUsuallyInstalled` — Verify rule TmuxIsLookedForWhereItIsUsuallyInstalled succeeds when all preconditions are met | test/unit/sessions/tmux_command_test.dart |
 
 ### surface_actor (2)
 
 | obligation | test |
 |---|---|
-| `surface-actor.TheSessionsList` — Verify surface TheSessionsList is accessible only to the specified actor | (none) |
-| `surface-actor.TheTmuxClient` — Verify surface TheTmuxClient is accessible only to the specified actor | (none) |
+| `surface-actor.TheSessionsList` — Verify surface TheSessionsList is accessible only to the specified actor | test/widget/screens_test.dart, integration_test/sessions_test.dart |
+| `surface-actor.TheTmuxClient` — Verify surface TheTmuxClient is accessible only to the specified actor | test/unit/sessions/attachment_test.dart, integration_test/sessions_test.dart |
 
 ### surface_exposure (2)
 
 | obligation | test |
 |---|---|
-| `surface-exposure.TheSessionsList` — Verify each exposed item on TheSessionsList is accessible | (none) |
-| `surface-exposure.TheTmuxClient` — Verify each exposed item on TheTmuxClient is accessible | (none) |
+| `surface-exposure.TheSessionsList` — Verify each exposed item on TheSessionsList is accessible | test/widget/screens_test.dart, integration_test/sessions_test.dart |
+| `surface-exposure.TheTmuxClient` — Verify each exposed item on TheTmuxClient is accessible | test/unit/sessions/attachment_test.dart, integration_test/sessions_test.dart |
 
 ### surface_provides (2)
 
 | obligation | test |
 |---|---|
-| `surface-provides.TheSessionsList` — Verify provided operations on TheSessionsList appear/hide based on when conditions | (none) |
-| `surface-provides.TheTmuxClient` — Verify provided operations on TheTmuxClient appear/hide based on when conditions | (none) |
+| `surface-provides.TheSessionsList` — Verify provided operations on TheSessionsList appear/hide based on when conditions | test/widget/screens_test.dart, integration_test/sessions_test.dart |
+| `surface-provides.TheTmuxClient` — Verify provided operations on TheTmuxClient appear/hide based on when conditions | test/unit/sessions/attachment_test.dart, integration_test/sessions_test.dart |
 
 ### transition_edge (4)
 
 | obligation | test |
 |---|---|
-| `transition-edge.Attachment.attached.detached` — Verify transition attached -> detached on Attachment.status is reachable via a witnessing rule | (none) |
-| `transition-edge.Attachment.attaching.attached` — Verify transition attaching -> attached on Attachment.status is reachable via a witnessing rule | (none) |
-| `transition-edge.Attachment.attaching.detached` — Verify transition attaching -> detached on Attachment.status is reachable via a witnessing rule | (none) |
-| `transition-edge.Attachment.detached.attaching` — Verify transition detached -> attaching on Attachment.status is reachable via a witnessing rule | (none) |
+| `transition-edge.Attachment.attached.detached` — Verify transition attached -> detached on Attachment.status is reachable via a witnessing rule | test/unit/sessions/attachment_test.dart |
+| `transition-edge.Attachment.attaching.attached` — Verify transition attaching -> attached on Attachment.status is reachable via a witnessing rule | test/unit/sessions/attachment_test.dart |
+| `transition-edge.Attachment.attaching.detached` — Verify transition attaching -> detached on Attachment.status is reachable via a witnessing rule | test/unit/sessions/attachment_test.dart |
+| `transition-edge.Attachment.detached.attaching` — Verify transition detached -> attaching on Attachment.status is reachable via a witnessing rule | test/unit/sessions/attachment_test.dart |
 
 ### transition_rejected (1)
 
 | obligation | test |
 |---|---|
-| `transition-rejected.Attachment.status` — Verify undeclared transitions on Attachment.status are rejected | (none) |
+| `transition-rejected.Attachment.status` — Verify undeclared transitions on Attachment.status are rejected | test/unit/sessions/attachment_test.dart |
 
-## terminal.allium (64)
+## terminal.allium (70)
 
-### config_default (5)
+### config_default (6)
 
 | obligation | test |
 |---|---|
-| `config-default.default_font` — Verify config parameter default_font has its declared default | (none) |
-| `config-default.largest_font` — Verify config parameter largest_font has its declared default | (none) |
-| `config-default.pause_before_enter` — Verify config parameter pause_before_enter has its declared default | (none) |
-| `config-default.scroll_threshold_in_pixels` — Verify config parameter scroll_threshold_in_pixels has its declared default | (none) |
-| `config-default.smallest_font` — Verify config parameter smallest_font has its declared default | (none) |
+| `config-default.default_font` — Verify config parameter default_font has its declared default | test/unit/terminal/gestures_test.dart, test/unit/terminal/terminal_session_test.dart |
+| `config-default.largest_font` — Verify config parameter largest_font has its declared default | test/unit/terminal/gestures_test.dart, test/unit/terminal/terminal_session_test.dart |
+| `config-default.pause_before_enter` — Verify config parameter pause_before_enter has its declared default | test/unit/terminal/gestures_test.dart, test/unit/terminal/terminal_session_test.dart |
+| `config-default.scroll_threshold_in_pixels` — Verify config parameter scroll_threshold_in_pixels has its declared default | test/unit/terminal/gestures_test.dart, test/unit/terminal/terminal_session_test.dart |
+| `config-default.smallest_font` — Verify config parameter smallest_font has its declared default | test/unit/terminal/gestures_test.dart, test/unit/terminal/terminal_session_test.dart |
+| `config-default.smallest_key_in_dp` — Verify config parameter smallest_key_in_dp has its declared default | test/unit/terminal/gestures_test.dart, test/unit/terminal/terminal_session_test.dart |
 
 ### entity_fields (1)
 
 | obligation | test |
 |---|---|
-| `entity-fields.Terminal` — Verify all declared fields on Terminal are present with correct types | (none) |
+| `entity-fields.Terminal` — Verify all declared fields on Terminal are present with correct types | test/unit/terminal/terminal_session_test.dart |
 
 ### enum_comparable (2)
 
 | obligation | test |
 |---|---|
-| `enum-comparable.ExtraKey` — Verify fields typed with enum ExtraKey are comparable | (none) |
-| `enum-comparable.Orientation` — Verify fields typed with enum Orientation are comparable | (none) |
+| `enum-comparable.ExtraKey` — Verify fields typed with enum ExtraKey are comparable | test/unit/terminal/strip_keys_test.dart |
+| `enum-comparable.Orientation` — Verify fields typed with enum Orientation are comparable | test/unit/terminal/terminal_session_test.dart |
 
-### invariant (2)
-
-| obligation | test |
-|---|---|
-| `invariant.NothingIsDrawnUnderTheSystemsInsets` — Verify invariant NothingIsDrawnUnderTheSystemsInsets holds after every state-changing rule that touches constrained entities | (none) |
-| `invariant.TheFontStaysInRange` — Verify invariant TheFontStaysInRange holds after every state-changing rule that touches constrained entities | (none) |
-
-### rule_failure (20)
+### invariant (3)
 
 | obligation | test |
 |---|---|
-| `rule-failure.AHeldCtrlAppliesToTheNextKeyOnly.1` — Verify rule AHeldCtrlAppliesToTheNextKeyOnly is rejected when requires clause fails | (none) |
-| `rule-failure.AHeldCtrlAppliesToTheNextKeyOnly.2` — Verify rule AHeldCtrlAppliesToTheNextKeyOnly is rejected when requires clause fails | (none) |
-| `rule-failure.AModifierWithNoMeaningSendsTheTextAsItIs.1` — Verify rule AModifierWithNoMeaningSendsTheTextAsItIs is rejected when requires clause fails | (none) |
-| `rule-failure.AModifierWithNoMeaningSendsTheTextAsItIs.2` — Verify rule AModifierWithNoMeaningSendsTheTextAsItIs is rejected when requires clause fails | (none) |
-| `rule-failure.ANewSizeIsTaken.1` — Verify rule ANewSizeIsTaken is rejected when requires clause fails | (none) |
-| `rule-failure.ASmallMovementIsATap.1` — Verify rule ASmallMovementIsATap is rejected when requires clause fails | (none) |
-| `rule-failure.AStripKeySendsItsKey.1` — Verify rule AStripKeySendsItsKey is rejected when requires clause fails | (none) |
-| `rule-failure.ASwipeIsSentAsTheMouseWheel.1` — Verify rule ASwipeIsSentAsTheMouseWheel is rejected when requires clause fails | (none) |
-| `rule-failure.AnEmptyMessageSendsNothing.1` — Verify rule AnEmptyMessageSendsNothing is rejected when requires clause fails | (none) |
-| `rule-failure.LandscapeShowsAShorterStrip.1` — Verify rule LandscapeShowsAShorterStrip is rejected when requires clause fails | (none) |
-| `rule-failure.LandscapeStillShowsTroubleOnTheTerminal.1` — Verify rule LandscapeStillShowsTroubleOnTheTerminal is rejected when requires clause fails | (none) |
-| `rule-failure.LandscapeStillShowsTroubleOnTheTerminal.2` — Verify rule LandscapeStillShowsTroubleOnTheTerminal is rejected when requires clause fails | (none) |
-| `rule-failure.NewOutputLeavesTheOwnerWhereTheyAre.1` — Verify rule NewOutputLeavesTheOwnerWhereTheyAre is rejected when requires clause fails | (none) |
-| `rule-failure.PortraitShowsTheStripAcrossTheWidth.1` — Verify rule PortraitShowsTheStripAcrossTheWidth is rejected when requires clause fails | (none) |
-| `rule-failure.SendingAComposedMessagePastesThenPressesEnter.1` — Verify rule SendingAComposedMessagePastesThenPressesEnter is rejected when requires clause fails | (none) |
-| `rule-failure.TappingBackToLatestReturnsToTheBottom.1` — Verify rule TappingBackToLatestReturnsToTheBottom is rejected when requires clause fails | (none) |
-| `rule-failure.TappingCtrlHoldsOrReleasesIt.1` — Verify rule TappingCtrlHoldsOrReleasesIt is rejected when requires clause fails | (none) |
-| `rule-failure.TypingGoesToTmux.1` — Verify rule TypingGoesToTmux is rejected when requires clause fails | (none) |
-| `rule-failure.TypingGoesToTmux.2` — Verify rule TypingGoesToTmux is rejected when requires clause fails | (none) |
-| `rule-failure.TypingWhileScrolledBackReturnsToTheBottom.1` — Verify rule TypingWhileScrolledBackReturnsToTheBottom is rejected when requires clause fails | (none) |
+| `invariant.NoStripKeyIsSmallerThanATouchTarget` — Verify invariant NoStripKeyIsSmallerThanATouchTarget holds after every state-changing rule that touches constrained entities | test/unit/terminal/gestures_test.dart, test/widget/key_strip_test.dart |
+| `invariant.NothingIsDrawnUnderTheSystemsInsets` — Verify invariant NothingIsDrawnUnderTheSystemsInsets holds after every state-changing rule that touches constrained entities | test/widget/screens_test.dart |
+| `invariant.TheFontStaysInRange` — Verify invariant TheFontStaysInRange holds after every state-changing rule that touches constrained entities | test/unit/terminal/gestures_test.dart |
 
-### rule_success (28)
+### rule_failure (22)
 
 | obligation | test |
 |---|---|
-| `rule-success.AHeldCtrlAppliesToTheNextKeyOnly` — Verify rule AHeldCtrlAppliesToTheNextKeyOnly succeeds when all preconditions are met | (none) |
-| `rule-success.AModifierWithNoMeaningSendsTheTextAsItIs` — Verify rule AModifierWithNoMeaningSendsTheTextAsItIs succeeds when all preconditions are met | (none) |
-| `rule-success.ANewSizeIsTaken` — Verify rule ANewSizeIsTaken succeeds when all preconditions are met | (none) |
-| `rule-success.ANewTerminalUsesTheSavedFont` — Verify rule ANewTerminalUsesTheSavedFont succeeds when all preconditions are met | (none) |
-| `rule-success.ASmallMovementIsATap` — Verify rule ASmallMovementIsATap succeeds when all preconditions are met | (none) |
-| `rule-success.AStripKeySendsItsKey` — Verify rule AStripKeySendsItsKey succeeds when all preconditions are met | (none) |
-| `rule-success.ASwipeIsSentAsTheMouseWheel` — Verify rule ASwipeIsSentAsTheMouseWheel succeeds when all preconditions are met | (none) |
-| `rule-success.AnEmptyMessageSendsNothing` — Verify rule AnEmptyMessageSendsNothing succeeds when all preconditions are met | (none) |
-| `rule-success.ClosingTheSheetKeepsTheDraft` — Verify rule ClosingTheSheetKeepsTheDraft succeeds when all preconditions are met | (none) |
-| `rule-success.CopyingPutsTheSelectionOnTheClipboard` — Verify rule CopyingPutsTheSelectionOnTheClipboard succeeds when all preconditions are met | (none) |
-| `rule-success.LandscapeShowsAShorterStrip` — Verify rule LandscapeShowsAShorterStrip succeeds when all preconditions are met | (none) |
-| `rule-success.LandscapeStillShowsTroubleOnTheTerminal` — Verify rule LandscapeStillShowsTroubleOnTheTerminal succeeds when all preconditions are met | (none) |
-| `rule-success.LongPressingSelectsAWord` — Verify rule LongPressingSelectsAWord succeeds when all preconditions are met | (none) |
-| `rule-success.NewOutputLeavesTheOwnerWhereTheyAre` — Verify rule NewOutputLeavesTheOwnerWhereTheyAre succeeds when all preconditions are met | (none) |
-| `rule-success.OpeningASessionTurnsItsMouseOn` — Verify rule OpeningASessionTurnsItsMouseOn succeeds when all preconditions are met | (none) |
-| `rule-success.OutputIsDecodedAcrossChunks` — Verify rule OutputIsDecodedAcrossChunks succeeds when all preconditions are met | (none) |
-| `rule-success.PastingSendsTheClipboard` — Verify rule PastingSendsTheClipboard succeeds when all preconditions are met | (none) |
-| `rule-success.PinchingZoomsTheText` — Verify rule PinchingZoomsTheText succeeds when all preconditions are met | (none) |
-| `rule-success.PortraitShowsTheStripAcrossTheWidth` — Verify rule PortraitShowsTheStripAcrossTheWidth succeeds when all preconditions are met | (none) |
-| `rule-success.SendingAComposedMessagePastesThenPressesEnter` — Verify rule SendingAComposedMessagePastesThenPressesEnter succeeds when all preconditions are met | (none) |
-| `rule-success.TappingBackToLatestReturnsToTheBottom` — Verify rule TappingBackToLatestReturnsToTheBottom succeeds when all preconditions are met | (none) |
-| `rule-success.TappingCtrlHoldsOrReleasesIt` — Verify rule TappingCtrlHoldsOrReleasesIt succeeds when all preconditions are met | (none) |
-| `rule-success.TheClientUsedLastSetsTheSize` — Verify rule TheClientUsedLastSetsTheSize succeeds when all preconditions are met | (none) |
-| `rule-success.TheScreenStaysOnWhileATerminalShows` — Verify rule TheScreenStaysOnWhileATerminalShows succeeds when all preconditions are met | (none) |
-| `rule-success.TmuxShowingHistoryIsScrolledBack` — Verify rule TmuxShowingHistoryIsScrolledBack succeeds when all preconditions are met | (none) |
-| `rule-success.TurningThePhoneKeepsTheAttachment` — Verify rule TurningThePhoneKeepsTheAttachment succeeds when all preconditions are met | (none) |
-| `rule-success.TypingGoesToTmux` — Verify rule TypingGoesToTmux succeeds when all preconditions are met | (none) |
-| `rule-success.TypingWhileScrolledBackReturnsToTheBottom` — Verify rule TypingWhileScrolledBackReturnsToTheBottom succeeds when all preconditions are met | (none) |
+| `rule-failure.AHeldCtrlAppliesToTheNextKeyOnly.1` — Verify rule AHeldCtrlAppliesToTheNextKeyOnly is rejected when requires clause fails | test/unit/terminal/strip_keys_test.dart |
+| `rule-failure.AHeldCtrlAppliesToTheNextKeyOnly.2` — Verify rule AHeldCtrlAppliesToTheNextKeyOnly is rejected when requires clause fails | test/unit/terminal/strip_keys_test.dart |
+| `rule-failure.AModifierWithNoMeaningSendsTheTextAsItIs.1` — Verify rule AModifierWithNoMeaningSendsTheTextAsItIs is rejected when requires clause fails | test/unit/terminal/strip_keys_test.dart |
+| `rule-failure.AModifierWithNoMeaningSendsTheTextAsItIs.2` — Verify rule AModifierWithNoMeaningSendsTheTextAsItIs is rejected when requires clause fails | test/unit/terminal/strip_keys_test.dart |
+| `rule-failure.ANewSizeIsTaken.1` — Verify rule ANewSizeIsTaken is rejected when requires clause fails | test/unit/terminal/terminal_session_test.dart |
+| `rule-failure.ASmallMovementIsATap.1` — Verify rule ASmallMovementIsATap is rejected when requires clause fails | test/unit/terminal/gestures_test.dart |
+| `rule-failure.AStripKeySendsItsKey.1` — Verify rule AStripKeySendsItsKey is rejected when requires clause fails | test/unit/terminal/strip_keys_test.dart |
+| `rule-failure.ASwipeIsSentAsTheMouseWheel.1` — Verify rule ASwipeIsSentAsTheMouseWheel is rejected when requires clause fails | test/unit/terminal/gestures_test.dart |
+| `rule-failure.AnEmptyMessageSendsNothing.1` — Verify rule AnEmptyMessageSendsNothing is rejected when requires clause fails | test/unit/terminal/terminal_session_test.dart |
+| `rule-failure.LandscapeHasNoTitleBar.1` — Verify rule LandscapeHasNoTitleBar is rejected when requires clause fails | test/unit/terminal/terminal_session_test.dart |
+| `rule-failure.LandscapeStillShowsTroubleOnTheTerminal.1` — Verify rule LandscapeStillShowsTroubleOnTheTerminal is rejected when requires clause fails | test/unit/terminal/terminal_session_test.dart, test/widget/screens_test.dart |
+| `rule-failure.LandscapeStillShowsTroubleOnTheTerminal.2` — Verify rule LandscapeStillShowsTroubleOnTheTerminal is rejected when requires clause fails | test/unit/terminal/terminal_session_test.dart, test/widget/screens_test.dart |
+| `rule-failure.NewOutputLeavesTheOwnerWhereTheyAre.1` — Verify rule NewOutputLeavesTheOwnerWhereTheyAre is rejected when requires clause fails | test/unit/terminal/terminal_session_test.dart |
+| `rule-failure.PortraitShowsTheTitleBar.1` — Verify rule PortraitShowsTheTitleBar is rejected when requires clause fails | test/unit/terminal/terminal_session_test.dart |
+| `rule-failure.SendingAComposedMessagePastesThenPressesEnter.1` — Verify rule SendingAComposedMessagePastesThenPressesEnter is rejected when requires clause fails | test/widget/screens_test.dart |
+| `rule-failure.TappingBackToLatestReturnsToTheBottom.1` — Verify rule TappingBackToLatestReturnsToTheBottom is rejected when requires clause fails | test/unit/terminal/terminal_session_test.dart |
+| `rule-failure.TappingCtrlHoldsOrReleasesIt.1` — Verify rule TappingCtrlHoldsOrReleasesIt is rejected when requires clause fails | test/unit/terminal/strip_keys_test.dart |
+| `rule-failure.TheStripFillsTheWidthWhenItsKeysFit.1` — Verify rule TheStripFillsTheWidthWhenItsKeysFit is rejected when requires clause fails | test/unit/terminal/gestures_test.dart |
+| `rule-failure.TheStripScrollsWhenItsKeysDoNotFit.1` — Verify rule TheStripScrollsWhenItsKeysDoNotFit is rejected when requires clause fails | test/unit/terminal/gestures_test.dart |
+| `rule-failure.TypingGoesToTmux.1` — Verify rule TypingGoesToTmux is rejected when requires clause fails | test/unit/terminal/strip_keys_test.dart |
+| `rule-failure.TypingGoesToTmux.2` — Verify rule TypingGoesToTmux is rejected when requires clause fails | test/unit/terminal/strip_keys_test.dart |
+| `rule-failure.TypingWhileScrolledBackReturnsToTheBottom.1` — Verify rule TypingWhileScrolledBackReturnsToTheBottom is rejected when requires clause fails | test/unit/terminal/terminal_session_test.dart |
+
+### rule_success (30)
+
+| obligation | test |
+|---|---|
+| `rule-success.AHeldCtrlAppliesToTheNextKeyOnly` — Verify rule AHeldCtrlAppliesToTheNextKeyOnly succeeds when all preconditions are met | test/unit/terminal/strip_keys_test.dart, test/unit/terminal/terminal_session_test.dart |
+| `rule-success.AModifierWithNoMeaningSendsTheTextAsItIs` — Verify rule AModifierWithNoMeaningSendsTheTextAsItIs succeeds when all preconditions are met | test/unit/terminal/strip_keys_test.dart |
+| `rule-success.ANewSizeIsTaken` — Verify rule ANewSizeIsTaken succeeds when all preconditions are met | test/unit/terminal/terminal_session_test.dart |
+| `rule-success.ANewTerminalUsesTheSavedFont` — Verify rule ANewTerminalUsesTheSavedFont succeeds when all preconditions are met | test/unit/terminal/terminal_session_test.dart |
+| `rule-success.ASmallMovementIsATap` — Verify rule ASmallMovementIsATap succeeds when all preconditions are met | test/unit/terminal/gestures_test.dart |
+| `rule-success.AStripKeySendsItsKey` — Verify rule AStripKeySendsItsKey succeeds when all preconditions are met | test/unit/terminal/strip_keys_test.dart, test/unit/terminal/terminal_session_test.dart |
+| `rule-success.ASwipeIsSentAsTheMouseWheel` — Verify rule ASwipeIsSentAsTheMouseWheel succeeds when all preconditions are met | integration_test/terminal_test.dart, test/unit/terminal/gestures_test.dart, test/unit/terminal/terminal_session_test.dart |
+| `rule-success.AnEmptyMessageSendsNothing` — Verify rule AnEmptyMessageSendsNothing succeeds when all preconditions are met | test/unit/terminal/terminal_session_test.dart |
+| `rule-success.ClosingTheSheetKeepsTheDraft` — Verify rule ClosingTheSheetKeepsTheDraft succeeds when all preconditions are met | test/unit/terminal/terminal_session_test.dart |
+| `rule-success.CopyingPutsTheSelectionOnTheClipboard` — Verify rule CopyingPutsTheSelectionOnTheClipboard succeeds when all preconditions are met | test/unit/terminal/terminal_session_test.dart |
+| `rule-success.LandscapeHasNoTitleBar` — Verify rule LandscapeHasNoTitleBar succeeds when all preconditions are met | test/unit/terminal/terminal_session_test.dart |
+| `rule-success.LandscapeStillShowsTroubleOnTheTerminal` — Verify rule LandscapeStillShowsTroubleOnTheTerminal succeeds when all preconditions are met | test/unit/terminal/terminal_session_test.dart, test/widget/screens_test.dart |
+| `rule-success.LongPressingSelectsAWord` — Verify rule LongPressingSelectsAWord succeeds when all preconditions are met | test/unit/terminal/terminal_session_test.dart |
+| `rule-success.NewOutputLeavesTheOwnerWhereTheyAre` — Verify rule NewOutputLeavesTheOwnerWhereTheyAre succeeds when all preconditions are met | test/unit/terminal/terminal_session_test.dart |
+| `rule-success.OpeningASessionTurnsItsMouseOn` — Verify rule OpeningASessionTurnsItsMouseOn succeeds when all preconditions are met | test/unit/sessions/open_session_test.dart |
+| `rule-success.OutputIsDecodedAcrossChunks` — Verify rule OutputIsDecodedAcrossChunks succeeds when all preconditions are met | test/unit/terminal/terminal_session_test.dart |
+| `rule-success.PastingSendsTheClipboard` — Verify rule PastingSendsTheClipboard succeeds when all preconditions are met | test/unit/terminal/terminal_session_test.dart |
+| `rule-success.PinchingZoomsTheText` — Verify rule PinchingZoomsTheText succeeds when all preconditions are met | integration_test/terminal_test.dart, test/unit/terminal/gestures_test.dart, test/unit/terminal/terminal_session_test.dart |
+| `rule-success.PortraitShowsTheTitleBar` — Verify rule PortraitShowsTheTitleBar succeeds when all preconditions are met | test/unit/terminal/terminal_session_test.dart, test/widget/screens_test.dart |
+| `rule-success.SendingAComposedMessagePastesThenPressesEnter` — Verify rule SendingAComposedMessagePastesThenPressesEnter succeeds when all preconditions are met | integration_test/terminal_test.dart, test/unit/terminal/terminal_session_test.dart, test/widget/screens_test.dart |
+| `rule-success.TappingBackToLatestReturnsToTheBottom` — Verify rule TappingBackToLatestReturnsToTheBottom succeeds when all preconditions are met | test/unit/terminal/terminal_session_test.dart |
+| `rule-success.TappingCtrlHoldsOrReleasesIt` — Verify rule TappingCtrlHoldsOrReleasesIt succeeds when all preconditions are met | test/unit/terminal/strip_keys_test.dart |
+| `rule-success.TheClientUsedLastSetsTheSize` — Verify rule TheClientUsedLastSetsTheSize succeeds when all preconditions are met | integration_test/terminal_test.dart, test/unit/sessions/open_session_test.dart |
+| `rule-success.TheScreenStaysOnWhileATerminalShows` — Verify rule TheScreenStaysOnWhileATerminalShows succeeds when all preconditions are met | integration_test/terminal_test.dart, test/unit/terminal/terminal_session_test.dart |
+| `rule-success.TheStripFillsTheWidthWhenItsKeysFit` — Verify rule TheStripFillsTheWidthWhenItsKeysFit succeeds when all preconditions are met | test/unit/terminal/gestures_test.dart, test/widget/key_strip_test.dart |
+| `rule-success.TheStripScrollsWhenItsKeysDoNotFit` — Verify rule TheStripScrollsWhenItsKeysDoNotFit succeeds when all preconditions are met | test/unit/terminal/gestures_test.dart, test/widget/key_strip_test.dart |
+| `rule-success.TmuxShowingHistoryIsScrolledBack` — Verify rule TmuxShowingHistoryIsScrolledBack succeeds when all preconditions are met | test/unit/terminal/terminal_session_test.dart |
+| `rule-success.TurningThePhoneKeepsTheAttachment` — Verify rule TurningThePhoneKeepsTheAttachment succeeds when all preconditions are met | integration_test/terminal_test.dart, test/unit/terminal/terminal_session_test.dart |
+| `rule-success.TypingGoesToTmux` — Verify rule TypingGoesToTmux succeeds when all preconditions are met | test/unit/terminal/strip_keys_test.dart, test/unit/terminal/terminal_session_test.dart |
+| `rule-success.TypingWhileScrolledBackReturnsToTheBottom` — Verify rule TypingWhileScrolledBackReturnsToTheBottom succeeds when all preconditions are met | integration_test/terminal_test.dart, test/unit/terminal/terminal_session_test.dart |
 
 ### surface_actor (2)
 
 | obligation | test |
 |---|---|
-| `surface-actor.ThePty` — Verify surface ThePty is accessible only to the specified actor | (none) |
-| `surface-actor.TheTerminal` — Verify surface TheTerminal is accessible only to the specified actor | (none) |
+| `surface-actor.ThePty` — Verify surface ThePty is accessible only to the specified actor | test/unit/terminal/terminal_session_test.dart, integration_test/terminal_test.dart |
+| `surface-actor.TheTerminal` — Verify surface TheTerminal is accessible only to the specified actor | test/widget/key_strip_test.dart, integration_test/terminal_test.dart |
 
 ### surface_exposure (2)
 
 | obligation | test |
 |---|---|
-| `surface-exposure.ThePty` — Verify each exposed item on ThePty is accessible | (none) |
-| `surface-exposure.TheTerminal` — Verify each exposed item on TheTerminal is accessible | (none) |
+| `surface-exposure.ThePty` — Verify each exposed item on ThePty is accessible | test/unit/terminal/terminal_session_test.dart, integration_test/terminal_test.dart |
+| `surface-exposure.TheTerminal` — Verify each exposed item on TheTerminal is accessible | test/widget/key_strip_test.dart, integration_test/terminal_test.dart |
 
 ### surface_provides (2)
 
 | obligation | test |
 |---|---|
-| `surface-provides.ThePty` — Verify provided operations on ThePty appear/hide based on when conditions | (none) |
-| `surface-provides.TheTerminal` — Verify provided operations on TheTerminal appear/hide based on when conditions | (none) |
+| `surface-provides.ThePty` — Verify provided operations on ThePty appear/hide based on when conditions | test/unit/terminal/terminal_session_test.dart, integration_test/terminal_test.dart |
+| `surface-provides.TheTerminal` — Verify provided operations on TheTerminal appear/hide based on when conditions | test/widget/key_strip_test.dart, integration_test/terminal_test.dart |
 

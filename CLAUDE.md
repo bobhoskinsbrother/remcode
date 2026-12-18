@@ -130,9 +130,13 @@ itself: Alpine with `openssh`, `tmux` and a test user, from a Dockerfile in
 (`scripts/setup-docker-rootless.sh`). No system daemon, no root socket, no
 `docker` group. The emulator reaches it at `10.0.2.2`.
 
-The end-to-end suite runs on its own AVD, `remcode-api35-phone` (Pixel 8,
-API 35, x86_64). Never start, stop or install onto the `jebol-*` AVDs: JEBOL's
-tests run on them.
+The app supports Android API 31 and up (`minSdk = 31`). The end-to-end suite
+runs on remcode's own AVDs: `remcode-api35-phone` (Pixel 8, API 35, x86_64)
+and `remcode-api31-phone` (API 31, the oldest supported). Never start, stop
+or install onto the `jebol-*` AVDs: JEBOL's tests run on them.
+
+Every touch target is at least 48dp in both directions, Android's minimum,
+and a widget test enforces it.
 
 Runtime dependencies are `dartssh2`, `xterm`, `shared_preferences` and
 `wakelock_plus`. A new one is agreed with the owner first.

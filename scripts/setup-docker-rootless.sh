@@ -34,6 +34,8 @@ echo "== setting up the rootless daemon as a user service =="
 "$setuptool" install --force
 
 systemctl --user enable --now docker
+docker context inspect rootless >/dev/null 2>&1 \
+    || docker context create rootless --docker "host=unix://$XDG_RUNTIME_DIR/docker.sock" >/dev/null
 docker context use rootless
 
 echo "== checking =="

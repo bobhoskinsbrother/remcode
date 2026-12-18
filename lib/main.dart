@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-void main() {
-  runApp(const MaterialApp(title: 'remcode', home: SizedBox.shrink()));
+import 'adapter/composition.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(await Composition.forDevice(namespace: 'remcode').app());
 }

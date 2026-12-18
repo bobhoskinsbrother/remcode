@@ -1,0 +1,8 @@
+Port 22
+PermitRootLogin no
+PasswordAuthentication yes
+KbdInteractiveAuthentication yes
+PubkeyAuthentication no
+LogLevel VERBOSE
+AllowUsers owner
+Subsystem sftp internal-sftp
