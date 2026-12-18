@@ -42,8 +42,8 @@ enum Orientation {
     | landscape
 }
 
--- The keys on the strip: the short set that drives Claude Code and
--- opencode, and Ctrl for any other control key.
+-- The strip offers common keys for Claude Code, opencode and Codex CLI,
+-- and Ctrl for any other control key.
 enum ExtraKey {
     escape               -- stops the LLM mid-answer
     | shift_tab          -- switches Claude Code's mode
@@ -212,7 +212,7 @@ rule AnEmptyMessageSendsNothing {
 -- Scrolling back
 ------------------------------------------------------------
 
--- The two programs keep their conversations differently. Claude Code
+-- Programs keep their conversations differently. Claude Code
 -- writes into the terminal as it goes, so tmux holds what scrolled off the
 -- top. opencode takes the whole screen and asks for the mouse, so tmux
 -- holds none of its conversation and opencode scrolls it itself. Probed on

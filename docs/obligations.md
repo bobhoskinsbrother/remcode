@@ -269,7 +269,7 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 
 | obligation | test |
 |---|---|
-| `config-default.commands_offered` — Verify config parameter commands_offered has its declared default | test/unit/sessions/session_shelf_test.dart |
+| `config-default.commands_offered` — Verify config parameter commands_offered has its declared default | integration_test/sessions_test.dart, test/unit/sessions/session_shelf_test.dart |
 
 ### entity_fields (4)
 
@@ -348,7 +348,7 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 | `rule-success.AFolderStartingWithATildeIsTheHostsHome` — Verify rule AFolderStartingWithATildeIsTheHostsHome succeeds when all preconditions are met | test/unit/sessions/session_values_test.dart |
 | `rule-success.AMissingCommandIsTheShellsToReport` — Verify rule AMissingCommandIsTheShellsToReport succeeds when all preconditions are met | integration_test/sessions_test.dart, test/unit/sessions/open_session_test.dart |
 | `rule-success.AMissingFolderStopsTheSetUp` — Verify rule AMissingFolderStopsTheSetUp succeeds when all preconditions are met | integration_test/sessions_test.dart, test/unit/sessions/open_session_test.dart |
-| `rule-success.AMissingTmuxSessionIsSetUpFirst` — Verify rule AMissingTmuxSessionIsSetUpFirst succeeds when all preconditions are met | test/unit/sessions/open_session_test.dart |
+| `rule-success.AMissingTmuxSessionIsSetUpFirst` — Verify rule AMissingTmuxSessionIsSetUpFirst succeeds when all preconditions are met | integration_test/sessions_test.dart, test/unit/sessions/open_session_test.dart |
 | `rule-success.APickedRunningSessionFillsInItsCommandAndFolder` — Verify rule APickedRunningSessionFillsInItsCommandAndFolder succeeds when all preconditions are met | integration_test/sessions_test.dart, test/unit/sessions/add_session_test.dart |
 | `rule-success.ARemadeLinkReattaches` — Verify rule ARemadeLinkReattaches succeeds when all preconditions are met | test/unit/sessions/attachment_test.dart |
 | `rule-success.ARunningSessionAlreadyAddedIsMarked` — Verify rule ARunningSessionAlreadyAddedIsMarked succeeds when all preconditions are met | test/unit/sessions/add_session_test.dart |

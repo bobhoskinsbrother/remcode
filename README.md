@@ -1,6 +1,16 @@
 # remcode
 
-A new Flutter project.
+An Android terminal for connecting to tmux sessions over SSH through Tailscale.
+
+## Using Codex CLI
+
+Install and sign in to Codex CLI on the SSH host. Check that running `codex`
+inside tmux opens the CLI. In remcode, create a session, tap **codex** under
+**Command**, enter the project folder on the host, and tap **Add and open**.
+You can also select a running tmux session from the host’s list.
+
+Detach to leave Codex running. Opening the saved session reconnects to
+that process while its tmux session still exists.
 
 ## Getting Started
 

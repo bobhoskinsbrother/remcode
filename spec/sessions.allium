@@ -22,7 +22,7 @@ use "./connection.allium" as link
 
 config {
     -- Offered first when adding a remcode session, in this order.
-    commands_offered: List<String> = ["claude", "opencode"]
+    commands_offered: List<String> = ["claude", "opencode", "codex"]
 }
 
 ------------------------------------------------------------
@@ -36,7 +36,7 @@ config {
 entity RemcodeSession {
     host: hosts/Host
     name: String
-    command: String              -- claude, opencode, or whatever the owner types
+    command: String              -- claude, opencode, codex, or whatever the owner types
     folder: String               -- on the host; a leading ~ is the owner's home there
     last_connected: Timestamp?   -- the last time the app got into it; null is never
     added: Timestamp
@@ -283,7 +283,7 @@ rule GettingIntoASessionRecordsWhen {
 -- If its tmux session is not on the host, it is set up first: a new
 -- tmux session in the remcode session's folder, with its command run in it.
 -- The command is typed into the shell rather than given to tmux to run, so
--- it runs with the owner's login PATH (where `claude` and `opencode` live),
+-- it runs with the owner's login PATH (where `claude`, `opencode` and `codex` live),
 -- and quitting it leaves a shell to start it again in.
 rule AMissingTmuxSessionIsSetUpFirst {
     when: OpenRemcodeSession(phone, session)
@@ -305,10 +305,8 @@ rule NoTmuxOnTheHostStopsTheOpening {
     ensures: nothing_on_the_host_is_changed(session.host)
 }
 
--- A command the host does not have, `claude` or `opencode` not being
--- installed, is the shell's to report: it was typed into the session's
--- shell, so "command not found" shows in the terminal and the owner can
--- fix it from there.
+-- The session shell reports a missing command in the terminal. The
+-- owner can install it or choose another command from there.
 rule AMissingCommandIsTheShellsToReport {
     when: OpenRemcodeSession(phone, session)
     requires: not command_exists_on(session.host, session.command)

@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+import sys
+
+print("Codex stand-in", flush=True)
+for turn, line in enumerate(sys.stdin, 1):
+    print(f"Turn {turn}: {line.rstrip()}", flush=True)

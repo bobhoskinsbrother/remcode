@@ -1,7 +1,7 @@
 # remcode
 
 A Flutter app, Android first, that reaches the owner's tmux sessions over SSH
-through Tailscale, so a conversation with an LLM CLI (Claude Code, opencode)
+through Tailscale, so a conversation with an LLM CLI (Claude Code, opencode, Codex CLI)
 can carry on from a phone. Detaching never ends a session.
 
 Rules carried over from JEBOL's CLAUDE.md and the owner's standing feedback,

@@ -15,7 +15,7 @@ written by hand, and every test runs red before the code it covers exists.
 | Technique | What it covers in remcode | Suite |
 | --- | --- | --- |
 | Boundary values | Every number in the spec, at, below and above it (list below) | unit, e2e |
-| Equivalence classes | Names: valid, with `.` or `:`, empty, duplicate. Folders: absolute, `~`, `~/x`, spaces and quotes, missing. Commands: claude, opencode, custom, missing. Ports: valid, 0, 65536, blank | unit |
+| Equivalence classes | Valid, empty and duplicate names and names with `.` or `:`. Absolute folders, `~`, `~/x`, spaces, quotes and missing folders. Commands include claude, opencode, codex, custom and missing commands. Ports include 0, 1, 22, 65535, 65536 and blank | unit |
 | Decision tables | Opening the app: password saved? × closed by Android? × unlocked within 5 minutes? × fingerprint enrolled? Opening a session: tmux session there? × folder there? × tmux installed? | unit, e2e |
 | State transitions | Connection and Attachment: every legal edge, every illegal one refused, terminal states stay terminal | unit |
 | Properties | Over random sequences of actions: no session ends unconfirmed, the list stays ordered, names stay tmux-safe, the password never reaches plain storage, any text survives being split across packets | unit |
@@ -35,7 +35,7 @@ written by hand, and every test runs red before the code it covers exists.
 | Fuzz | Random tmux listing output and random terminal bytes do not crash anything | unit |
 | Smoke | Open, connect, type, detach: run first, so a broken build fails fast | e2e |
 | Architecture | The dependency rule, no static helpers, no switch ladders, no comments, `flutter analyze` | architecture |
-| By hand | The look, Gboard and voice typing, real Claude and opencode over real Tailscale | the owner |
+| By hand | The look, Gboard and voice typing, Claude Code, opencode and Codex CLI over Tailscale | the owner |
 
 Not yet: mutation testing, once the suite is stable.
 
@@ -64,14 +64,13 @@ Not yet: mutation testing, once the suite is stable.
 | Gap | Why | Covered instead by |
 | --- | --- | --- |
 | Android closing the app mid-session, end to end | killing the app's process also kills the on-device test that would check what happens next | the decision table in test/unit/connection/app_opening_test.dart; by hand on the phone |
-| A real Claude Code and opencode | they need API keys and the network | the stand-ins; by hand |
+| Live Claude Code, opencode and Codex CLI conversations | they need credentials and the network | the stand-ins and manual testing |
 | Hour-long soak and frame timing | not automated yet | by hand at first |
 
 ## Stand-ins
 
-The end-to-end suite does not run the real `claude` or `opencode`: they need
-API keys and the network. It runs two small programs in the server
-container that behave like them where remcode cares: one writes into the
-terminal as it goes (Claude Code), one takes the whole screen and asks for
-the mouse (opencode, as probed on 2026-11-18 with opencode 2.2.6). The real
-ones are checked by hand.
+The end-to-end suite runs three local programs in the SSH server container.
+The Claude Code stand-in writes a long history into the terminal. The
+opencode stand-in takes the whole screen and asks for the mouse. The Codex
+CLI stand-in numbers each turn so the test can check that detaching and
+reopening a session preserves the conversation.

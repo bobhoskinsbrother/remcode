@@ -108,6 +108,7 @@ class Robot {
   Future<void> addFirstSession({
     String name = 'api',
     String command = 'claude',
+    bool usePreset = false,
     String folder = '~/Code/api',
     String loginPassword = password,
     bool expectTerminal = true,
@@ -124,7 +125,16 @@ class Robot {
     await scanFingerprint();
     await waitFor(find.byKey(const ValueKey('session-name')), saving: true, upTo: const Duration(seconds: 25));
     await type('session-name', name);
-    await type('session-command', command);
+    if (usePreset) {
+      final chip = find.widgetWithText(ActionChip, command);
+      expect(chip, findsOneWidget);
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await settle();
+      expect(tester.widget<TextField>(find.byKey(const ValueKey('session-command'))).controller!.text, command);
+    } else {
+      await type('session-command', command);
+    }
     await type('session-folder', folder);
     await tapKey('session-add');
     if (!expectTerminal) return;

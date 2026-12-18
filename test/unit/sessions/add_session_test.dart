@@ -174,13 +174,16 @@ void main() {
       expect(draft.folder, '/home/owner/Code/api');
     });
 
-    test('opencode is read the same way', () async {
-      tmux.sessions['web'] = FakeTmuxSession('web', program: 'opencode', folder: '/srv/web');
+    for (final program in ['opencode', 'codex']) {
+      test('picking a running $program session keeps its command and folder', () async {
+        tmux.sessions['web'] = FakeTmuxSession('web', program: program, folder: '/srv/web');
 
-      final draft = await adding().draftFromRunning(laptop(), 'web');
+        final draft = await adding().draftFromRunning(laptop(), 'web');
 
-      expect(draft.command, 'opencode');
-    });
+        expect(draft.command, program);
+        expect(draft.folder, '/srv/web');
+      });
+    }
 
     for (final shell in ['bash', 'zsh', 'fish', 'sh', '-zsh']) {
       test('a pane at a $shell prompt leaves the command for the owner, offering the usual ones', () async {
@@ -189,7 +192,7 @@ void main() {
         final draft = await adding().draftFromRunning(laptop(), 'api');
 
         expect(draft.command, isEmpty);
-        expect(draft.commandsOffered, ['claude', 'opencode']);
+        expect(draft.commandsOffered, ['claude', 'opencode', 'codex']);
       });
     }
   });

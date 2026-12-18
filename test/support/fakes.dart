@@ -240,7 +240,7 @@ class FakePty implements PtyChannel {
 class FakeTmuxHost {
   final Map<String, FakeTmuxSession> sessions = {};
   final Set<String> folders = {'/home/owner', '/home/owner/Code/api'};
-  final Set<String> commands = {'claude', 'opencode'};
+  final Set<String> commands = {'claude', 'opencode', 'codex'};
   bool tmuxInstalled = true;
   final List<TmuxCommand> received = [];
 

@@ -18,7 +18,7 @@ class InvalidName extends ShelfOutcome {}
 class SessionShelf {
   SessionShelf(List<RemcodeSession> sessions) : _sessions = List.of(sessions);
 
-  static const commandsOffered = ['claude', 'opencode'];
+  static const commandsOffered = ['claude', 'opencode', 'codex'];
 
   final List<RemcodeSession> _sessions;
 

@@ -23,8 +23,8 @@ List<String> names(SessionShelf shelf) => shelf.ordered.map((s) => s.name.text).
 
 void main() {
   group('config defaults', () {
-    test('claude and opencode are offered, in that order', () {
-      expect(SessionShelf.commandsOffered, ['claude', 'opencode']);
+    test('codex is offered after claude and opencode, keeping claude as the default', () {
+      expect(SessionShelf.commandsOffered, ['claude', 'opencode', 'codex']);
     });
   });
 

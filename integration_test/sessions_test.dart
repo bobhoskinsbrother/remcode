@@ -7,6 +7,29 @@ import 'support/robot.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets('AMissingTmuxSessionIsSetUpFirst: the codex preset starts once and keeps the conversation on return',
+      (tester) async {
+    final robot = Robot(tester, 'codex');
+    await robot.launch();
+    await robot.addFirstSession(name: 'project', command: 'codex', usePreset: true);
+    robot.currentSession = 'project';
+    await robot.waitForScreen('Codex stand-in', visible: true);
+    await robot.tapKey('message-box-button');
+    await robot.type('message-box', 'review the changes');
+    await robot.tapKey('message-send');
+    await robot.waitForScreen('Turn 1: review the changes', visible: true);
+    await robot.tapKey('detach');
+    await robot.waitForClients('project', 0);
+
+    await robot.tapKey('floating-button');
+    expect(find.textContaining('· codex ·'), findsOneWidget);
+    await robot.tapKey('${Robot.sessionPrefix}project');
+    await robot.waitForClients('project', 1);
+    await robot.waitForScreen('Turn 1: review the changes', visible: true);
+    await robot.typeInTerminal('continue\n');
+    await robot.waitForScreen('Turn 2: continue', visible: true);
+  });
+
   testWidgets('ASessionEndsOnlyWhenTheOwnerConfirmsEndingIt: detach, switch, background and drop end nothing',
       (tester) async {
     final robot = Robot(tester, 'never-ends');
