@@ -30,7 +30,7 @@ class TerminalKeyboard with TextInputClient {
     if (focus.hasPrimaryFocus) {
       show();
     } else {
-      _close();
+      hide();
     }
   }
 
@@ -78,13 +78,13 @@ class TerminalKeyboard with TextInputClient {
     currentTextEditingValue = _start;
   }
 
-  void _close() {
+  void hide() {
     if (_connection?.attached ?? false) _connection!.close();
     connectionClosed();
   }
 
   void dispose() {
-    _close();
+    hide();
     focus.dispose();
   }
 

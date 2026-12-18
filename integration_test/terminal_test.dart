@@ -24,10 +24,47 @@ void main() {
     final initial = input.editingState!['text'] as String;
     input.enterText('${initial}hello');
     await tester.pump();
+    input.hide();
+    await robot.tapKey('toggle-keyboard');
+    expect(input.isVisible, isTrue);
     input.enterText('${initial}hello world');
     await tester.pump();
     await robot.tapKey('strip-⏎');
     await robot.waitForScreen('● you said: hello world');
+  });
+
+  testWidgets('TheKeyboardCanBeHiddenAndBrought: the strip reopens the Android keyboard after Back', (tester) async {
+    final robot = Robot(tester, 'keyboard');
+    await robot.launch();
+    await robot.addFirstSession();
+    await robot.waitForScreen('● ready');
+    final toggle = find.byKey(const ValueKey('toggle-keyboard'));
+    expect(toggle, findsOneWidget);
+    final position = tester.getCenter(toggle);
+    expect(tester.getSize(toggle), const Size.square(48));
+    await tester.drag(find.byKey(const ValueKey('strip-↑')), const Offset(-300, 0));
+    await robot.settle();
+    expect(tester.getCenter(toggle), position);
+
+    FocusManager.instance.primaryFocus?.unfocus();
+    await robot.settle();
+    tester.testTextInput.unregister();
+    try {
+      await robot.tapKey('toggle-keyboard');
+      await robot.waitFor(find.byTooltip('Hide keyboard'));
+      await robot.settle();
+      expect((await robot.bench.call('/device/back')).exitCode, 0);
+      await robot.waitFor(find.byTooltip('Show keyboard'));
+      await robot.tapKey('toggle-keyboard');
+      await robot.waitFor(find.byTooltip('Hide keyboard'));
+      await robot.settle();
+      await robot.tapKey('toggle-keyboard');
+      await robot.waitFor(find.byTooltip('Show keyboard'));
+    } finally {
+      FocusManager.instance.primaryFocus?.unfocus();
+      await robot.settle();
+      tester.testTextInput.register();
+    }
   });
 
   testWidgets('the strip drives the program: Esc, arrows, Enter, Ctrl+C and Ctrl as a modifier', (tester) async {
@@ -171,6 +208,7 @@ void main() {
     await robot.settle();
 
     expect(find.byKey(const ValueKey('title-bar')), findsNothing);
+    expect(find.byKey(const ValueKey('toggle-keyboard')).hitTestable(), findsOneWidget);
     final landscape = (await robot.bench.call('/tmux/window-size', {'name': 'turn'})).stdout.trim();
     expect(landscape, isNot(portrait));
     await robot.typeInTerminal('after turn\n');

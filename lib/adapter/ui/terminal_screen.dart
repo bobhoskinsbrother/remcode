@@ -45,6 +45,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
         listenable: Listenable.merge([live, services.notices]),
         builder: (context, _) {
           final orientation = _orientation(context);
+          final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
           final bar = TitleBar(
             orientation: orientation,
             sessionName: live.session.name.text,
@@ -99,6 +100,16 @@ class _TerminalScreenState extends State<TerminalScreen> {
                             live.terminalSession?.tapKey(key);
                             live.redraw();
                           },
+                        ),
+                      ),
+                      SizedBox.square(
+                        dimension: 48,
+                        child: IconButton(
+                          key: const ValueKey('toggle-keyboard'),
+                          tooltip: keyboardVisible ? 'Hide keyboard' : 'Show keyboard',
+                          icon: Icon(keyboardVisible ? Icons.keyboard_hide_outlined : Icons.keyboard_outlined),
+                          color: Theme.of(context).colorScheme.primary,
+                          onPressed: keyboardVisible ? _keyboard.hide : _keyboard.show,
                         ),
                       ),
                     ],

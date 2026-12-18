@@ -17,6 +17,23 @@ void main() {
     return tester.testTextInput.editingState!['text'] as String;
   }
 
+  testWidgets('hiding and reopening the keyboard keeps terminal focus and sends no extra keys', (tester) async {
+    final initial = await open(tester);
+    final input = tester.testTextInput;
+    input.enterText('${initial}echo ');
+    await tester.pump();
+    keyboard.hide();
+    await tester.pump();
+    expect(input.isVisible, isFalse);
+    expect(keyboard.focus.hasPrimaryFocus, isTrue);
+    keyboard.show();
+    await tester.pump();
+    expect(input.isVisible, isTrue);
+    input.enterText('${initial}hello');
+    await tester.pump();
+    expect(sent, ['echo ', 'hello']);
+  });
+
   testWidgets('a composing word, its confirmation and the next word are sent once', (tester) async {
     final initial = await open(tester);
     final input = tester.testTextInput;

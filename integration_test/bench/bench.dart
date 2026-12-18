@@ -93,6 +93,7 @@ class Bench {
           asRoot('rm -f /etc/ssh/ssh_host_* && ssh-keygen -A && kill -HUP 1'),
       '/server/password': () => asRoot("echo 'owner:$password' | chpasswd"),
       '/server/sshd-log': () => Process.run('docker', ['logs', container]),
+      '/device/back': () => adb(['shell', 'input', 'keyevent', 'BACK']),
       '/device/rotate': () async {
         await adb(['shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0']);
         return adb(['shell', 'settings', 'put', 'system', 'user_rotation', query['to'] == 'landscape' ? '1' : '0']);
