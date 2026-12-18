@@ -7,6 +7,29 @@ import 'support/robot.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets('TypingGoesToTmux: swipe keyboard words reach the prompt once', (tester) async {
+    final robot = Robot(tester, 'glide');
+    await robot.launch();
+    await robot.addFirstSession(name: 'glide');
+    robot.currentSession = 'glide';
+    await robot.waitForScreen('● ready');
+    await tester.tap(find.byKey(const ValueKey('terminal')));
+    await tester.pump();
+    final input = tester.testTextInput;
+    final config = input.setClientArgs!;
+    expect(config['inputType']['name'], 'TextInputType.text');
+    expect(config['enableSuggestions'], isTrue);
+    expect(config['autocorrect'], isFalse);
+    expect(config['enableIMEPersonalizedLearning'], isFalse);
+    final initial = input.editingState!['text'] as String;
+    input.enterText('${initial}hello');
+    await tester.pump();
+    input.enterText('${initial}hello world');
+    await tester.pump();
+    await robot.tapKey('strip-⏎');
+    await robot.waitForScreen('● you said: hello world');
+  });
+
   testWidgets('the strip drives the program: Esc, arrows, Enter, Ctrl+C and Ctrl as a modifier', (tester) async {
     final robot = Robot(tester, 'strip');
     await robot.launch();

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/add_session.dart';
@@ -25,7 +26,14 @@ class RemcodeApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         title: 'remcode',
         debugShowCheckedModeBanner: false,
-        theme: RemcodeTheme.dark(),
+        theme: RemcodeTheme.light(),
+        builder: (_, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.dark.copyWith(
+            systemNavigationBarColor: Colors.transparent,
+            systemNavigationBarIconBrightness: Brightness.dark,
+          ),
+          child: child!,
+        ),
         navigatorKey: services.navigator,
         scaffoldMessengerKey: services.messenger,
         home: _Root(services: services),

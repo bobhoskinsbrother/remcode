@@ -12,12 +12,25 @@ import 'package:remcode/application/session_switcher.dart';
 import 'package:remcode/domain/connection_state.dart';
 import 'package:remcode/domain/title_bar.dart';
 
-Widget app(Widget child) => MaterialApp(theme: RemcodeTheme.dark(), home: Scaffold(body: child));
+Widget app(Widget child) => MaterialApp(theme: RemcodeTheme.light(), home: Scaffold(body: child));
 
 void main() {
+  test('the app and terminal have light backgrounds with contrasting text', () {
+    final app = RemcodeTheme.light();
+    final terminal = const TerminalColours().theme;
+    expect(app.brightness, Brightness.light);
+    expect(app.scaffoldBackgroundColor.computeLuminance(), greaterThan(0.8));
+    expect(terminal.background.computeLuminance(), greaterThan(0.8));
+    expect((terminal.green.computeLuminance() + 0.05) / (terminal.black.computeLuminance() + 0.05), greaterThanOrEqualTo(4.5));
+    for (final ink in [terminal.foreground, terminal.red, terminal.green, terminal.blue, terminal.yellow,
+      terminal.magenta, terminal.cyan, terminal.brightBlack]) {
+      expect((terminal.background.computeLuminance() + 0.05) / (ink.computeLuminance() + 0.05), greaterThanOrEqualTo(4.5));
+    }
+  });
+
   group('AnEmptyAppPointsAtTheButton', () {
     testWidgets('the empty screen says to tap the button to add a new session, and shows the button', (tester) async {
-      await tester.pumpWidget(MaterialApp(theme: RemcodeTheme.dark(), home: EmptyScreen(onAdd: () {})));
+      await tester.pumpWidget(MaterialApp(theme: RemcodeTheme.light(), home: EmptyScreen(onAdd: () {})));
 
       expect(find.text('Tap the button to add a new session'), findsOneWidget);
       expect(find.byType(FloatingActionButton), findsOneWidget);
@@ -27,7 +40,7 @@ void main() {
     testWidgets('a detached session can be reopened without navigating through setup', (tester) async {
       var opened = false;
       await tester.pumpWidget(MaterialApp(
-        theme: RemcodeTheme.dark(),
+        theme: RemcodeTheme.light(),
         home: EmptyScreen(onAdd: () {}, lastSession: 'api · Laptop', onResume: () => opened = true),
       ));
       expect(find.text('Sessions'), findsOneWidget);
@@ -37,7 +50,7 @@ void main() {
     });
 
     testWidgets('golden: the empty screen', (tester) async {
-      await tester.pumpWidget(MaterialApp(theme: RemcodeTheme.dark(), home: EmptyScreen(onAdd: () {})));
+      await tester.pumpWidget(MaterialApp(theme: RemcodeTheme.light(), home: EmptyScreen(onAdd: () {})));
 
       await expectLater(find.byType(EmptyScreen), matchesGoldenFile('goldens/empty_screen.png'));
     });

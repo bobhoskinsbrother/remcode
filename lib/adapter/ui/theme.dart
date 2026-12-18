@@ -4,21 +4,21 @@ import 'package:xterm/xterm.dart';
 class Palette {
   const Palette();
 
-  Color get background => const Color(0xFF0D1117);
-  Color get surface => const Color(0xFF161B22);
-  Color get raised => const Color(0xFF21262D);
-  Color get line => const Color(0xFF30363D);
-  Color get text => const Color(0xFFE6EDF3);
-  Color get muted => const Color(0xFF8B949E);
-  Color get accent => const Color(0xFF4EC9B0);
-  Color get onAccent => const Color(0xFF04201B);
-  Color get warning => const Color(0xFFF0883E);
-  Color get danger => const Color(0xFFF85149);
+  Color get background => const Color(0xFFF7FAF9);
+  Color get surface => const Color(0xFFFFFFFF);
+  Color get raised => const Color(0xFFE2ECEA);
+  Color get line => const Color(0xFFB8C8C5);
+  Color get text => const Color(0xFF182B2A);
+  Color get muted => const Color(0xFF506564);
+  Color get accent => const Color(0xFF006B60);
+  Color get onAccent => const Color(0xFFFFFFFF);
+  Color get warning => const Color(0xFF894600);
+  Color get danger => const Color(0xFFB3261E);
   String get mono => 'monospace';
 }
 
 extension type RemcodeTheme._(ThemeData data) implements ThemeData {
-  RemcodeTheme.dark() : data = _ThemeBuilding(const Palette()).theme;
+  RemcodeTheme.light() : data = _ThemeBuilding(const Palette()).theme;
 }
 
 class _ThemeBuilding {
@@ -27,7 +27,7 @@ class _ThemeBuilding {
   final Palette palette;
 
   ThemeData get theme {
-    final scheme = ColorScheme.fromSeed(seedColor: palette.accent, brightness: Brightness.dark).copyWith(
+    final scheme = ColorScheme.fromSeed(seedColor: palette.accent, brightness: Brightness.light).copyWith(
       primary: palette.accent,
       onPrimary: palette.onAccent,
       surface: palette.surface,
@@ -67,28 +67,28 @@ class TerminalColours {
   const TerminalColours();
 
   TerminalTheme get theme => const TerminalTheme(
-        cursor: Color(0xFF4EC9B0),
-        selection: Color(0x664EC9B0),
-        foreground: Color(0xFFE6EDF3),
-        background: Color(0xFF0D1117),
-        black: Color(0xFF484F58),
-        red: Color(0xFFFF7B72),
-        green: Color(0xFF3FB950),
-        yellow: Color(0xFFD29922),
-        blue: Color(0xFF58A6FF),
-        magenta: Color(0xFFBC8CFF),
-        cyan: Color(0xFF39C5CF),
-        white: Color(0xFFB1BAC4),
-        brightBlack: Color(0xFF6E7681),
-        brightRed: Color(0xFFFFA198),
-        brightGreen: Color(0xFF56D364),
-        brightYellow: Color(0xFFE3B341),
-        brightBlue: Color(0xFF79C0FF),
-        brightMagenta: Color(0xFFD2A8FF),
-        brightCyan: Color(0xFF56D4DD),
-        brightWhite: Color(0xFFF0F6FC),
-        searchHitBackground: Color(0xFFE3B341),
-        searchHitBackgroundCurrent: Color(0xFF56D364),
-        searchHitForeground: Color(0xFF0D1117),
+        cursor: Color(0xFF006B60),
+        selection: Color(0x553BC5AE),
+        foreground: Color(0xFF182B2A),
+        background: Color(0xFFFBFDFC),
+        black: Color(0xFF000000),
+        red: Color(0xFFAC2528),
+        green: Color(0xFF00864C),
+        yellow: Color(0xFF805400),
+        blue: Color(0xFF2356A5),
+        magenta: Color(0xFF7C3698),
+        cyan: Color(0xFF00686B),
+        white: Color(0xFF495C61),
+        brightBlack: Color(0xFF59696D),
+        brightRed: Color(0xFFC42837),
+        brightGreen: Color(0xFF007342),
+        brightYellow: Color(0xFF974700),
+        brightBlue: Color(0xFF115FD0),
+        brightMagenta: Color(0xFFA42B83),
+        brightCyan: Color(0xFF006F83),
+        brightWhite: Color(0xFF263B42),
+        searchHitBackground: Color(0xFFFFE598),
+        searchHitBackgroundCurrent: Color(0xFF8DEBD2),
+        searchHitForeground: Color(0xFF182B2A),
       );
 }

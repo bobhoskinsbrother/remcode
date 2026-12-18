@@ -91,7 +91,7 @@ class _StartupState extends State<_Startup> {
           if (services != null) return RemcodeApp(services: services);
           return MaterialApp(
             debugShowCheckedModeBanner: false,
-            theme: RemcodeTheme.dark(),
+            theme: RemcodeTheme.light(),
             home: Scaffold(
               body: Center(
                 child: snapshot.hasError

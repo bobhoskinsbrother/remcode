@@ -7,7 +7,7 @@ import 'package:remcode/adapter/ui/theme.dart';
 import 'package:remcode/domain/strip_keys.dart';
 
 Widget strip({bool ctrlHeld = false, void Function(StripKey)? onKey}) => MaterialApp(
-      theme: RemcodeTheme.dark(),
+      theme: RemcodeTheme.light(),
       home: Scaffold(
         body: Align(
           alignment: Alignment.bottomCenter,

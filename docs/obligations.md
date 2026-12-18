@@ -510,7 +510,7 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 | `rule-success.TheStripScrollsWhenItsKeysDoNotFit` — Verify rule TheStripScrollsWhenItsKeysDoNotFit succeeds when all preconditions are met | test/unit/terminal/gestures_test.dart, test/widget/key_strip_test.dart |
 | `rule-success.TmuxShowingHistoryIsScrolledBack` — Verify rule TmuxShowingHistoryIsScrolledBack succeeds when all preconditions are met | test/unit/terminal/terminal_session_test.dart |
 | `rule-success.TurningThePhoneKeepsTheAttachment` — Verify rule TurningThePhoneKeepsTheAttachment succeeds when all preconditions are met | integration_test/terminal_test.dart, test/unit/terminal/terminal_session_test.dart |
-| `rule-success.TypingGoesToTmux` — Verify rule TypingGoesToTmux succeeds when all preconditions are met | test/unit/terminal/strip_keys_test.dart, test/unit/terminal/terminal_session_test.dart |
+| `rule-success.TypingGoesToTmux` — Verify rule TypingGoesToTmux succeeds when all preconditions are met | integration_test/terminal_test.dart, test/unit/terminal/strip_keys_test.dart, test/unit/terminal/terminal_session_test.dart, test/widget/terminal_keyboard_test.dart |
 | `rule-success.TypingWhileScrolledBackReturnsToTheBottom` — Verify rule TypingWhileScrolledBackReturnsToTheBottom succeeds when all preconditions are met | integration_test/terminal_test.dart, test/unit/terminal/terminal_session_test.dart |
 
 ### surface_actor (2)

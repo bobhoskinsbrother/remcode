@@ -11,15 +11,31 @@ import 'live_session.dart';
 import 'message_box_sheet.dart';
 import 'services.dart';
 import 'terminal_chrome.dart';
+import 'terminal_keyboard.dart';
 import 'theme.dart';
 
-class TerminalScreen extends StatelessWidget {
+class TerminalScreen extends StatefulWidget {
   const TerminalScreen({super.key, required this.services, required this.live, required this.onShowList, required this.onDetach});
 
   final Services services;
   final LiveSession live;
   final VoidCallback onShowList;
   final VoidCallback onDetach;
+
+  @override
+  State<TerminalScreen> createState() => _TerminalScreenState();
+}
+
+class _TerminalScreenState extends State<TerminalScreen> {
+  LiveSession get live => widget.live;
+  Services get services => widget.services;
+  late final _keyboard = TerminalKeyboard(live.terminal.textInput);
+
+  @override
+  void dispose() {
+    _keyboard.dispose();
+    super.dispose();
+  }
 
   Orientation _orientation(BuildContext context) =>
       MediaQuery.orientationOf(context) == flutter.Orientation.landscape ? Orientation.landscape : Orientation.portrait;
@@ -45,7 +61,7 @@ class TerminalScreen extends StatelessWidget {
             key: const ValueKey('detach'),
             tooltip: 'Detach, leaving the session running',
             icon: const Icon(Icons.logout),
-            onPressed: onDetach,
+            onPressed: widget.onDetach,
           );
           final sessionsButton = Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -58,7 +74,7 @@ class TerminalScreen extends StatelessWidget {
                 elevation: 0,
                 backgroundColor: Theme.of(context).colorScheme.surface,
                 foregroundColor: Theme.of(context).colorScheme.primary,
-                onPressed: onShowList,
+                onPressed: widget.onShowList,
                 child: const Icon(Icons.layers_outlined),
               ),
             ),
@@ -70,7 +86,7 @@ class TerminalScreen extends StatelessWidget {
               actions: actions,
               child: Column(
                 children: [
-                  Expanded(child: _TerminalArea(live: live)),
+                  Expanded(child: _TerminalArea(live: live, keyboard: _keyboard)),
                   Row(
                     children: [
                       if (!bar.isShown) ...actions,
@@ -79,6 +95,7 @@ class TerminalScreen extends StatelessWidget {
                           keys: StripKeys.standard(),
                           ctrlHeld: live.terminalSession?.ctrlHeld ?? false,
                           onKey: (key) {
+                            _keyboard.reset();
                             live.terminalSession?.tapKey(key);
                             live.redraw();
                           },
@@ -108,9 +125,10 @@ class TerminalScreen extends StatelessWidget {
 }
 
 class _TerminalArea extends StatefulWidget {
-  const _TerminalArea({required this.live});
+  const _TerminalArea({required this.live, required this.keyboard});
 
   final LiveSession live;
+  final TerminalKeyboard keyboard;
 
   @override
   State<_TerminalArea> createState() => _TerminalAreaState();
@@ -220,7 +238,13 @@ class _TerminalAreaState extends State<_TerminalArea> {
                 controller: live.controller,
                 theme: const TerminalColours().theme,
                 textStyle: TerminalStyle(fontSize: live.fontSize, fontFamily: palette.mono),
-                keyboardType: TextInputType.visiblePassword,
+                hardwareKeyboardOnly: true,
+                focusNode: widget.keyboard.focus,
+                onTapUp: (_, _) => widget.keyboard.show(),
+                onKeyEvent: (_, _) {
+                  widget.keyboard.reset();
+                  return KeyEventResult.ignored;
+                },
                 autofocus: true,
                 simulateScroll: false,
                 padding: const EdgeInsets.all(4),

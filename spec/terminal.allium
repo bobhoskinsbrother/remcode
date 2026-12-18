@@ -94,8 +94,9 @@ rule OutputIsDecodedAcrossChunks {
 -- Typing and the extra keys
 ------------------------------------------------------------
 
--- What the soft keyboard types goes to tmux as UTF-8, with suggestions and
--- autocorrect off so the keyboard does not rewrite commands.
+-- The terminal requests a normal text keyboard with suggestions for glide
+-- typing. Automatic correction and personalized learning stay off. A
+-- keyboard edit replaces its previous text without repeating the word.
 rule TypingGoesToTmux {
     when: Typed(terminal, text)
     requires: not terminal.ctrl_held
@@ -179,9 +180,9 @@ rule PastingSendsTheClipboard {
 -- Composing
 ------------------------------------------------------------
 
--- The message box is for longer messages: the keyboard's suggestions,
--- autocorrect and voice typing all work there, as they do not in the
--- terminal, and so does placing the caret by tapping, dragging and
+-- The message box is for longer messages. The keyboard's suggestions,
+-- autocorrect and voice typing all work there, as does placing the
+-- caret by tapping, dragging and
 -- selecting. In the terminal the caret belongs to the program, and moves
 -- only with the strip's arrows; a tap does not move it. Its one action is Send, which puts the message in and presses
 -- Enter after a pause.
@@ -449,8 +450,8 @@ surface TheTerminal {
 
     @guarantee TheExtraKeysAreAStripNotAKeyboard
         -- The extra keys are one strip of buttons above whatever keyboard
-        -- the owner uses, so nothing has to be installed and the message
-        -- box keeps the keyboard's autocorrect and voice typing.
+        -- the owner uses. Glide typing works in the terminal and message
+        -- box. The message box also keeps autocorrect and voice typing.
 
     @guarantee TheStripIsDesignedNotBolted
         -- The strip looks like part of the app, not a row of grey buttons:
