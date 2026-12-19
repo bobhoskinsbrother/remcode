@@ -1,3 +1,5 @@
+import 'strip_keys.dart';
+
 class SwipeReader {
   SwipeReader({required this.lineHeightInPixels});
 
@@ -18,6 +20,21 @@ class SwipeReader {
     final steps = lines - _linesSent;
     _linesSent = lines;
     return steps;
+  }
+}
+
+class TerminalTap {
+  const TerminalTap({required this.column, required this.row, required this.steps});
+
+  final int column;
+  final int row;
+  final int steps;
+
+  String get click => '\x1b[<0;$column;${row}M\x1b[<0;$column;${row}m';
+
+  String arrows(CursorKeys mode) {
+    final arrow = steps < 0 ? const ArrowKey('←', 'Left', 'D') : const ArrowKey('→', 'Right', 'C');
+    return arrow.sequence(mode, ctrl: false) * steps.abs();
   }
 }
 

@@ -1,11 +1,56 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:xterm/xterm.dart';
 
 import 'support/robot.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('TappingTheTerminalPositionsTheCursor across newlines and wrapped Bash input', (tester) async {
+    final robot = Robot(tester, 'tap');
+    await robot.launch();
+    await robot.addFirstSession(command: 'bash --norc');
+    await robot.waitForScreen('bash-', visible: true);
+    final view = tester.state<TerminalViewState>(find.byType(TerminalView));
+    final terminal = view.widget.terminal;
+    final input = tester.testTextInput;
+    input.enterText('${input.editingState!['text']}echo abcd');
+    await robot.waitForScreen('echo abcd', visible: true);
+    final first = view.globalCursorRect;
+    final cell = first.width;
+    final line = first.height;
+    terminal.textInput('\x16\nsecond');
+    await robot.waitForScreen('second', visible: true);
+
+    Future<void> insert(Offset point, String text) async {
+      await tester.tapAt(point);
+      await tester.pump();
+      input.enterText('${input.editingState!['text']}$text');
+    }
+
+    await insert(first.center - Offset(2 * cell, 0), 'X');
+    await robot.waitForScreen('echo abXcd', visible: true);
+    await insert(view.globalCursorRect.center + Offset((3 - terminal.buffer.cursorX) * cell, line), 'Y');
+    await robot.waitForScreen('secYond', visible: true);
+    terminal.textInput('\x05${'w' * (terminal.viewWidth - 7)}tail');
+    await robot.waitForScreen('tail', visible: true);
+    await insert(view.globalCursorRect.center - Offset(cell, line), 'Z');
+    await robot.waitForScreen('secZYond');
+  });
+
+  testWidgets('TappingTheTerminalPositionsTheCursor sends a click to a mouse-aware program', (tester) async {
+    final robot = Robot(tester, 'click');
+    await robot.launch();
+    await robot.addFirstSession(command: 'opencode');
+    await robot.waitForScreen('scrolled to 300', visible: true);
+    final view = tester.state<TerminalViewState>(find.byType(TerminalView));
+    final render = view.renderTerminal;
+    final point = render.getOffset(const CellOffset(6, 3)) + render.cellSize.center(Offset.zero);
+    await tester.tapAt(render.localToGlobal(point));
+    await robot.waitForScreen('clicked 7,4');
+  });
 
   testWidgets('TypingGoesToTmux: swipe keyboard words reach the prompt once', (tester) async {
     final robot = Robot(tester, 'glide');
@@ -49,17 +94,23 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await robot.settle();
     tester.testTextInput.unregister();
+    Future<void> waitForKeyboard(bool visible) async {
+      await robot.waitFor(find.byTooltip(visible ? 'Hide keyboard' : 'Show keyboard'));
+      await tester.pumpAndSettle(const Duration(milliseconds: 100), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 5));
+      expect(tester.getCenter(toggle).dy, visible ? lessThan(position.dy) : equals(position.dy));
+    }
+
     try {
       await robot.tapKey('toggle-keyboard');
-      await robot.waitFor(find.byTooltip('Hide keyboard'));
-      await robot.settle();
+      await waitForKeyboard(true);
       expect((await robot.bench.call('/device/back')).exitCode, 0);
-      await robot.waitFor(find.byTooltip('Show keyboard'));
+      await waitForKeyboard(false);
       await robot.tapKey('toggle-keyboard');
-      await robot.waitFor(find.byTooltip('Hide keyboard'));
-      await robot.settle();
+      await waitForKeyboard(true);
       await robot.tapKey('toggle-keyboard');
-      await robot.waitFor(find.byTooltip('Show keyboard'));
+      await waitForKeyboard(false);
+      await tester.tap(find.byType(TerminalView));
+      await waitForKeyboard(true);
     } finally {
       FocusManager.instance.primaryFocus?.unfocus();
       await robot.settle();

@@ -8,7 +8,7 @@ an unfinished suite.
 
 Hunt the gap. The question is "what has no test", never "is this covered".
 
-**281 obligations** across 4 specs, **281 discharged**.
+**283 obligations** across 4 specs, **283 discharged**.
 
 ## connection.allium (76)
 
@@ -417,7 +417,7 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 |---|---|
 | `transition-rejected.Attachment.status` — Verify undeclared transitions on Attachment.status are rejected | test/unit/sessions/attachment_test.dart |
 
-## terminal.allium (70)
+## terminal.allium (72)
 
 ### config_default (6)
 
@@ -451,7 +451,7 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 | `invariant.NothingIsDrawnUnderTheSystemsInsets` — Verify invariant NothingIsDrawnUnderTheSystemsInsets holds after every state-changing rule that touches constrained entities | test/widget/screens_test.dart |
 | `invariant.TheFontStaysInRange` — Verify invariant TheFontStaysInRange holds after every state-changing rule that touches constrained entities | test/unit/terminal/gestures_test.dart |
 
-### rule_failure (22)
+### rule_failure (23)
 
 | obligation | test |
 |---|---|
@@ -472,13 +472,14 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 | `rule-failure.SendingAComposedMessagePastesThenPressesEnter.1` — Verify rule SendingAComposedMessagePastesThenPressesEnter is rejected when requires clause fails | test/widget/screens_test.dart |
 | `rule-failure.TappingBackToLatestReturnsToTheBottom.1` — Verify rule TappingBackToLatestReturnsToTheBottom is rejected when requires clause fails | test/unit/terminal/terminal_session_test.dart |
 | `rule-failure.TappingCtrlHoldsOrReleasesIt.1` — Verify rule TappingCtrlHoldsOrReleasesIt is rejected when requires clause fails | test/unit/terminal/strip_keys_test.dart |
+| `rule-failure.TappingTheTerminalPositionsTheCursor.1` — Verify rule TappingTheTerminalPositionsTheCursor is rejected when requires clause fails | test/unit/terminal/terminal_session_test.dart, test/widget/terminal_prompt_test.dart |
 | `rule-failure.TheStripFillsTheWidthWhenItsKeysFit.1` — Verify rule TheStripFillsTheWidthWhenItsKeysFit is rejected when requires clause fails | test/unit/terminal/gestures_test.dart |
 | `rule-failure.TheStripScrollsWhenItsKeysDoNotFit.1` — Verify rule TheStripScrollsWhenItsKeysDoNotFit is rejected when requires clause fails | test/unit/terminal/gestures_test.dart |
 | `rule-failure.TypingGoesToTmux.1` — Verify rule TypingGoesToTmux is rejected when requires clause fails | test/unit/terminal/strip_keys_test.dart |
 | `rule-failure.TypingGoesToTmux.2` — Verify rule TypingGoesToTmux is rejected when requires clause fails | test/unit/terminal/strip_keys_test.dart |
 | `rule-failure.TypingWhileScrolledBackReturnsToTheBottom.1` — Verify rule TypingWhileScrolledBackReturnsToTheBottom is rejected when requires clause fails | test/unit/terminal/terminal_session_test.dart |
 
-### rule_success (30)
+### rule_success (31)
 
 | obligation | test |
 |---|---|
@@ -504,6 +505,7 @@ Hunt the gap. The question is "what has no test", never "is this covered".
 | `rule-success.SendingAComposedMessagePastesThenPressesEnter` — Verify rule SendingAComposedMessagePastesThenPressesEnter succeeds when all preconditions are met | integration_test/terminal_test.dart, test/unit/terminal/terminal_session_test.dart, test/widget/screens_test.dart |
 | `rule-success.TappingBackToLatestReturnsToTheBottom` — Verify rule TappingBackToLatestReturnsToTheBottom succeeds when all preconditions are met | test/unit/terminal/terminal_session_test.dart |
 | `rule-success.TappingCtrlHoldsOrReleasesIt` — Verify rule TappingCtrlHoldsOrReleasesIt succeeds when all preconditions are met | test/unit/terminal/strip_keys_test.dart |
+| `rule-success.TappingTheTerminalPositionsTheCursor` — Verify rule TappingTheTerminalPositionsTheCursor succeeds when all preconditions are met | integration_test/terminal_test.dart, test/unit/terminal/terminal_session_test.dart, test/widget/terminal_prompt_test.dart |
 | `rule-success.TheClientUsedLastSetsTheSize` — Verify rule TheClientUsedLastSetsTheSize succeeds when all preconditions are met | integration_test/terminal_test.dart, test/unit/sessions/open_session_test.dart |
 | `rule-success.TheScreenStaysOnWhileATerminalShows` — Verify rule TheScreenStaysOnWhileATerminalShows succeeds when all preconditions are met | integration_test/terminal_test.dart, test/unit/terminal/terminal_session_test.dart |
 | `rule-success.TheStripFillsTheWidthWhenItsKeysFit` — Verify rule TheStripFillsTheWidthWhenItsKeysFit succeeds when all preconditions are met | test/unit/terminal/gestures_test.dart, test/widget/key_strip_test.dart |

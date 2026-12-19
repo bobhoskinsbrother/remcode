@@ -203,6 +203,47 @@ void main() {
     });
   });
 
+  group('TappingTheTerminalPositionsTheCursor', () {
+    test('left and right use the current cursor mode before the next typed character', () async {
+      final it = await session();
+      final moving = it.tapped(column: 2, row: 3, steps: -2);
+      it.typed('x');
+      await moving;
+      pty.emit('\x1b[?1h');
+      await Future<void>.delayed(Duration.zero);
+      await it.tapped(column: 4, row: 3, steps: 1);
+      expect(sent(), '\x1b[D\x1b[Dx\x1bOC');
+    });
+
+    test('a mouse-aware program gets one press and release without arrows', () async {
+      tmux.sessions['api']!.acceptsMouse = true;
+      final it = await session();
+      await it.tapped(column: 7, row: 4, steps: -2);
+      expect(sent(), '\x1b[<0;7;4M\x1b[<0;7;4m');
+    });
+
+    test('history, a disconnected host and the status bar receive nothing', () async {
+      final it = await session();
+      it.historyShown(true);
+      await it.tapped(column: 1, row: 2, steps: 4);
+      it.historyShown(false);
+      await it.tapped(column: 1, row: it.size.rows, steps: 4);
+      link.drop();
+      await it.tapped(column: 1, row: 2, steps: 4);
+      expect(sent(), isEmpty);
+      expect(tmux.received, isEmpty);
+    });
+
+    test('a failed pane query leaves the next keystroke alone', () async {
+      final it = await session();
+      tmux.tmuxInstalled = false;
+      final moving = it.tapped(column: 1, row: 2, steps: -5);
+      it.typed('x');
+      await moving;
+      expect(sent(), 'x');
+    });
+  });
+
   group('ASwipeIsSentAsTheMouseWheel', () {
     test('a swipe of two lines sends two wheel-up events at the touch', () async {
       final it = await session();

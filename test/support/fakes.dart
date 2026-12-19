@@ -261,6 +261,7 @@ class FakeTmuxHost {
       SizeByLatestClient() => CommandResult.ok(''),
       LeaveHistory() => CommandResult.ok(''),
       ReadHistoryShown() => CommandResult.ok('0'),
+      ReadPaneInput(:final name) => CommandResult.ok(sessions[name.text]!.acceptsMouse ? '0 1\n' : '0 0\n'),
       ReadRunningProgram(:final name) => _running(name.text),
       EndSession(:final name) => _end(name.text),
     };
@@ -317,6 +318,7 @@ class FakeTmuxSession {
   String program;
   String folder;
   bool mouseOn = false;
+  bool acceptsMouse = false;
   final List<String> typed = [];
 }
 

@@ -21,6 +21,7 @@ class TerminalSession {
     required this.screen,
     required this.sizes,
     required this.draw,
+    this.onInput,
     required TerminalSize size,
   }) : _size = size {
     _begin();
@@ -37,6 +38,7 @@ class TerminalSession {
   final ScreenAwake screen;
   final TextSizeStore sizes;
   final void Function(String text) draw;
+  final void Function(String text)? onInput;
 
   final CtrlLatch _ctrl = CtrlLatch();
   final TerminalModes _modes = TerminalModes();
@@ -46,6 +48,8 @@ class TerminalSession {
   TerminalSize _size;
   bool _scrolledBack = false;
   bool _showsBackToLatest = false;
+  Future<void>? _pendingTap;
+  bool _left = false;
 
   bool get ctrlHeld => _ctrl.held;
 
@@ -80,17 +84,57 @@ class TerminalSession {
       typedAndSettled(text);
       return;
     }
-    pty.write(_ctrl.typed(text));
+    _write(_ctrl.typed(text));
   }
 
   Future<void> typedAndSettled(String text) async {
     if (_scrolledBack) await backToLatest();
-    pty.write(_ctrl.typed(text));
+    _write(_ctrl.typed(text));
   }
 
   void tapKey(StripKey key) {
     final sent = _ctrl.keyTapped(key, _modes.cursorKeys);
-    if (sent.isNotEmpty) pty.write(sent);
+    if (sent.isNotEmpty) _write(sent);
+  }
+
+  void _write(String text) {
+    onInput?.call(text);
+    final pending = _pendingTap;
+    if (pending == null) {
+      pty.write(text);
+      return;
+    }
+    pending.then((_) {
+      if (!_left && link.isUp) pty.write(text);
+    });
+  }
+
+  Future<void> tapped({required int column, required int row, required int steps}) {
+    if (_left || !link.isUp || _scrolledBack || row < 1 || row >= size.rows || column < 1 || column > size.columns) {
+      return Future.value();
+    }
+    final tap = TerminalTap(column: column, row: row, steps: steps);
+    final pending = _sendTap(tap, _pendingTap);
+    _pendingTap = pending;
+    pending.then((_) {
+      if (_pendingTap == pending) _pendingTap = null;
+    });
+    return pending;
+  }
+
+  Future<void> _sendTap(TerminalTap tap, Future<void>? previous) async {
+    if (previous != null) await previous;
+    if (_left || !link.isUp || _scrolledBack) return;
+    final CommandResult result;
+    try {
+      result = await link.run(ReadPaneInput(name)).timeout(const Duration(seconds: 2));
+    } on Exception {
+      return;
+    }
+    if (_left || !link.isUp || _scrolledBack || !result.succeeded) return;
+    final input = result.stdout.trim();
+    if (input == '0 1') pty.write(tap.click);
+    if (input == '0 0' && tap.steps != 0) pty.write(tap.arrows(cursorKeys));
   }
 
   void historyShown(bool showing) {
@@ -105,14 +149,14 @@ class TerminalSession {
 
   void swiped({required int steps, required int column, required int row}) {
     final wheel = MouseWheel(steps: steps, column: column, row: row).sequence;
-    if (wheel.isNotEmpty) pty.write(wheel);
+    if (wheel.isNotEmpty) _write(wheel);
   }
 
   Future<void> composeSend(String text) async {
     if (_messageBox.holdsNothingIn(text)) return;
-    pty.write(_modes.pasted(text));
+    _write(_modes.pasted(text));
     await clock.wait(MessageBox.pauseBeforeEnter);
-    pty.write('\r');
+    _write('\r');
     _messageBox.sent();
   }
 
@@ -120,7 +164,7 @@ class TerminalSession {
 
   Future<void> paste() async {
     final text = await clipboard.paste();
-    if (text.isNotEmpty) pty.write(_modes.pasted(text));
+    if (text.isNotEmpty) _write(_modes.pasted(text));
   }
 
   Future<void> copy(String selection) => clipboard.copy(selection);
@@ -139,6 +183,7 @@ class TerminalSession {
   }
 
   void left() {
+    _left = true;
     screen.release();
     _output.cancel();
   }

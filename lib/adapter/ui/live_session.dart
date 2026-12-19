@@ -14,6 +14,7 @@ import '../../domain/terminal_size.dart';
 import '../../domain/tmux_command.dart';
 import '../../domain/tmux_listing.dart';
 import 'services.dart';
+import 'terminal_prompt.dart';
 
 enum LivePhase { connecting, live, cannotReach, passwordNeeded, folderMissing, noTmux, ended }
 
@@ -25,6 +26,7 @@ class LiveSession extends ChangeNotifier {
   final Services services;
   final RemcodeSession session;
   final Terminal terminal = Terminal(maxLines: 5000);
+  late final prompt = TerminalPrompt(terminal);
   final TerminalController controller = TerminalController(suspendPointerInput: true);
   final Completer<void> _firstLayout = Completer<void>();
 
@@ -110,6 +112,7 @@ class LiveSession extends ChangeNotifier {
       screen: services.screen,
       sizes: services.sizes,
       draw: _drawn,
+      onInput: prompt.typed,
       size: _size,
     );
     await started.ready;

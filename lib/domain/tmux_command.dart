@@ -120,6 +120,16 @@ class ReadHistoryShown extends TmuxCommand {
   String get tmuxLine => 'tmux -u display-message -p -t ${SessionTarget(name).pane} ${ShellWord('#{pane_in_mode}').quoted}';
 }
 
+class ReadPaneInput extends TmuxCommand {
+  ReadPaneInput(this.name);
+
+  final SessionName name;
+
+  @override
+  String get tmuxLine => 'tmux -u display-message -p -t ${SessionTarget(name).pane} '
+      '${ShellWord('#{pane_in_mode} #{mouse_any_flag}').quoted}';
+}
+
 class ReadRunningProgram extends TmuxCommand {
   ReadRunningProgram(this.name);
 

@@ -148,6 +148,22 @@ rule AStripKeySendsItsKey {
         terminal.ctrl_held = false
 }
 
+rule TappingTheTerminalPositionsTheCursor {
+    when: TerminalTapped(terminal, cell)
+    requires: not terminal.scrolled_back
+
+    ensures: the_keyboard_is_shown(terminal)
+    ensures: program_accepts_mouse(terminal) implies tmux_receives(terminal, left_click(cell))
+    ensures: not program_accepts_mouse(terminal) and in_current_prompt(terminal, cell)
+        implies tmux_receives(terminal, arrows_to(terminal, cell))
+    ensures: not program_accepts_mouse(terminal) and not in_current_prompt(terminal, cell)
+        implies nothing_is_sent(terminal)
+
+    @guidance
+        -- The prompt includes wrapped text and explicit line breaks. Tapping
+        -- another row of the prompt must never recall a previous command.
+}
+
 -- Long-pressing the terminal selects the word under the finger; dragging
 -- the ends extends the selection; Copy puts it on the phone's clipboard.
 -- Selecting is done on what the phone shows and sends nothing to the
@@ -182,10 +198,8 @@ rule PastingSendsTheClipboard {
 
 -- The message box is for longer messages. The keyboard's suggestions,
 -- autocorrect and voice typing all work there, as does placing the
--- caret by tapping, dragging and
--- selecting. In the terminal the caret belongs to the program, and moves
--- only with the strip's arrows; a tap does not move it. Its one action is Send, which puts the message in and presses
--- Enter after a pause.
+-- caret by tapping, dragging and selecting. Its one action is Send,
+-- which puts the message in and presses Enter after a pause.
 rule SendingAComposedMessagePastesThenPressesEnter {
     when: ComposeSend(terminal, text)
     requires: text != ""
@@ -437,6 +451,7 @@ surface TheTerminal {
     provides:
         Typed(terminal, text)
         ExtraKeyTapped(terminal, key)
+        TerminalTapped(terminal, cell)
         PasteClipboard(terminal, text)
         LongPressed(terminal, cell)
         CopySelection(terminal, selection)

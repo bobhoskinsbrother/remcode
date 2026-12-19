@@ -16,6 +16,7 @@ List<TmuxCommand> everyCommandThatCannotEnd() => [
       SizeByLatestClient(api),
       LeaveHistory(api),
       ReadHistoryShown(api),
+      ReadPaneInput(api),
       ReadRunningProgram(api),
     ];
 

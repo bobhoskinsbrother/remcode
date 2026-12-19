@@ -147,8 +147,10 @@ class _TerminalArea extends StatefulWidget {
 
 class _TerminalAreaState extends State<_TerminalArea> {
   final Map<int, Offset> _pointers = {};
+  final _view = GlobalKey<TerminalViewState>();
   SwipeReader? _swipe;
   Stopwatch? _press;
+  Offset _origin = Offset.zero;
   double? _pinchStart;
   double _pinchApplied = 1;
 
@@ -163,6 +165,7 @@ class _TerminalAreaState extends State<_TerminalArea> {
     _press = null;
     if (_pointers.length == 1) {
       _swipe = SwipeReader(lineHeightInPixels: _cellHeight);
+      _origin = event.position;
       _press = Stopwatch()..start();
     }
     if (_pointers.length == 2) {
@@ -189,7 +192,7 @@ class _TerminalAreaState extends State<_TerminalArea> {
     final swipe = _swipe;
     if (swipe == null) return;
     final steps = swipe.moved(event.delta.dy);
-    if (swipe.isScroll) _press = null;
+    if ((event.position - _origin).distance >= SwipeReader.thresholdInPixels) _press = null;
     if (steps != 0) {
       live.terminalSession?.swiped(
         steps: steps,
@@ -203,12 +206,30 @@ class _TerminalAreaState extends State<_TerminalArea> {
     _pointers.remove(event.pointer);
     final press = _press;
     _press = null;
-    if (event is PointerUpEvent && press != null && press.elapsed >= kLongPressTimeout) {
-      _showMenu(event.position);
+    if (event is PointerUpEvent && press != null) {
+      if (press.elapsed >= kLongPressTimeout) {
+        _showMenu(event.position);
+      } else if (live.controller.selection == null) {
+        _tap(event.position);
+      }
     }
     if (_swipe?.isScroll ?? false) live.checkHistory();
     if (_pointers.length < 2) _pinchStart = null;
     if (_pointers.isEmpty) _swipe = null;
+  }
+
+  void _tap(Offset position) {
+    final render = _view.currentState!.renderTerminal;
+    final cell = render.getCellOffset(render.globalToLocal(position));
+    widget.keyboard.show();
+    final buffer = live.terminal.buffer;
+    if (cell.y < buffer.scrollBack || live.phase != LivePhase.live) return;
+    widget.keyboard.reset();
+    live.terminalSession?.tapped(
+      column: cell.x + 1,
+      row: cell.y - buffer.scrollBack + 1,
+      steps: live.prompt.stepsTo(cell),
+    );
   }
 
   Future<void> _showMenu(Offset at) async {
@@ -245,13 +266,12 @@ class _TerminalAreaState extends State<_TerminalArea> {
               onPointerCancel: _up,
               child: TerminalView(
                 live.terminal,
-                key: const ValueKey('terminal-input'),
+                key: _view,
                 controller: live.controller,
                 theme: const TerminalColours().theme,
                 textStyle: TerminalStyle(fontSize: live.fontSize, fontFamily: palette.mono),
                 hardwareKeyboardOnly: true,
                 focusNode: widget.keyboard.focus,
-                onTapUp: (_, _) => widget.keyboard.show(),
                 onKeyEvent: (_, _) {
                   widget.keyboard.reset();
                   return KeyEventResult.ignored;
