@@ -29,11 +29,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            val folder = File(System.getProperty("user.home"), ".local/share/remcode/signing")
+            val password = folder.resolve("remcode.password").takeIf { it.exists() }?.readText()?.trim()
+            storeFile = folder.resolve("remcode.p12")
+            storeType = "PKCS12"
+            storePassword = password
+            keyAlias = "remcode"
+            keyPassword = password
+            enableV3Signing = true
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }

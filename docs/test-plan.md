@@ -26,7 +26,7 @@ written by hand, and every test runs red before the code it covers exists.
 | Fault injection | Pause the server container, kill sshd mid-session, emulator network off, regenerate the host key, change the password | e2e |
 | Lifecycle | Background and back, process death, rotation during output, keyboard up and down, screen timeout | e2e |
 | Concurrency | Laptop and phone attached together, a swipe during streaming output, typing while scrolled back, Send while reconnecting, two quick switches | unit, e2e |
-| Security | Password absent from preferences, files, logcat and scrollback; nothing sent after a refused key, checked in the sshd log; the Keystore key demands user authentication | e2e |
+| Security | Password absent from preferences, files, logcat and scrollback; nothing sent after a refused key, checked in the sshd log; the Keystore key demands user authentication; a cloud backup and a move to a new phone copy nothing (`scripts/check-backup.sh`, run from the computer because a backup stops the app) | e2e |
 | Golden images | Empty screen, session list, strip with Ctrl held, terminal in both orientations, the connection banners. The owner approves each once | widget |
 | Accessibility | Every touch target at least 48dp each way, screen-reader labels on the strip and the floating button, contrast, a large system font | widget |
 | Compatibility | Small, Pixel 8 and large widths; API 31 and API 35; gesture and button navigation | e2e |

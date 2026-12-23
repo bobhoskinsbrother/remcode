@@ -1,27 +1,20 @@
 # remcode
 
-An Android terminal for connecting to tmux sessions over SSH through Tailscale.
+### The AI agnostic app that connects to your agentic session from an Android device
+----
+Allows connection to claude / opencode / codex / anything else you care to imagine - on the go using your own environment. 
 
-## Using Codex CLI
+remcode has been designed for a CLI setup where there's a dedicated computer / VM that has tmux, tailscale, and coding agents installed.
 
-Install and sign in to Codex CLI on the SSH host. Check that running `codex`
-inside tmux opens the CLI. In remcode, create a session, tap **codex** under
-**Command**, enter the project folder on the host, and tap **Add and open**.
-You can also select a running tmux session from the host’s list.
+The app itself is Android, and it either automatically sets up or connects to a tmux session. If you have one running, it'll join it. If nothing is running it'll start a tmux session and automatically spin up your agent, connecting over SSH (I use Tailscale for name resolution, though any VPN works).
 
-Detach to leave Codex running. Opening the saved session reconnects to
-that process while its tmux session still exists.
+#### Works With...
+I am using this app every day to nudge my agents on Ubuntu, but this also works with any OS that runs tmux and ssh.
+I have a private CI setup hooked up to my agentic workflow, which has many different agentic CLIs, so this app being able to hook into every one of them is very useful for me.
 
-## Getting Started
+Please ensure that tmux, ssh, and your favourite agent(s) are installed and working before trying to connect with the app
 
-This project is a starting point for a Flutter application.
+p.s. it's a flutter app, so _should_ work with iOS, but at this point, that's untested.
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+#### Licence
+[Apache 2.0](LICENSE)

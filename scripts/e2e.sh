@@ -73,3 +73,4 @@ sleep 2
 
 kill -0 "$bench_pid"
 flutter test --no-pub "${2:-integration_test}" -d "$serial" --reporter expanded "${@:3}"
+scripts/check-backup.sh "$serial"

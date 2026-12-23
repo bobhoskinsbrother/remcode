@@ -245,6 +245,12 @@ surface TheHostList {
         -- ports, trusted host-key fingerprints and the font size. A host's
         -- password is kept too, but only locked so that nothing but the
         -- owner's fingerprint releases it.
+
+    @guarantee WhatThePhoneKeepsStaysOnThePhone
+        -- Hosts, sessions, trusted keys and locked passwords are never
+        -- copied off the phone, neither by a backup nor by moving to a new
+        -- phone. A new phone starts with no hosts, and the owner adds them
+        -- again.
 }
 
 surface TheKeyQuestion {

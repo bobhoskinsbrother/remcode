@@ -120,6 +120,14 @@ architecture, widget, then end-to-end. That is the run that earns a commit.
 
 Commit to `main`, never branch, and add no attribution trailers.
 
+## Releases
+
+`scripts/release.sh` builds the signed APK into `build/release/` and checks
+its certificate, version and checksum. Raise `version` in `pubspec.yaml`
+first, both the name and the build number. The key is in
+`~/.local/share/remcode/signing/`, never in the repo; without it a release
+build stops. An APK signed by any other key cannot update an installed app.
+
 ## Toolchains
 
 Flutter is at `~/flutter` (stable). The Android SDK is at `~/Android/Sdk`.
@@ -138,7 +146,8 @@ or install onto the `jebol-*` AVDs: JEBOL's tests run on them.
 Every touch target is at least 48dp in both directions, Android's minimum,
 and a widget test enforces it.
 
-Runtime dependencies are `dartssh2`, `xterm`, `shared_preferences` and
-`wakelock_plus`. A new one is agreed with the owner first.
+Runtime dependencies are `dartssh2`, `xterm`, `shared_preferences`,
+`wakelock_plus` and `biometric_storage`. A new one is agreed with the owner
+first.
 Installing vendor toolchains, SDKs and emulator images needs no permission.
 Never download and run a prebuilt binary to get reference answers.
